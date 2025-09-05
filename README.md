@@ -3,16 +3,21 @@
 ```powershell
 LMS/
 ├── .venv/
+├── migration/                      # Каталог Alembic. Хранит версии
 ├── src/
 │   ├── lms/
 │   │   ├── app/
 │   │   │   ├── api/
 │   │   │   ├── core/               # Конфигурация, утилиты, логеры...
 │   │   │   │    ├── __init.py__
-│   │   │   │    └── settings.py    # Конфигурационные значения приложения: порты, строка БД...
+│   │   │   │    ├── settings.py    # Конфигурационные значения приложения: порты, строка БД...
+│   │   │   │    └── utils.py       # Малоразмерные вторичные скрипты, утилиты
 │   │   │   ├── db/                 # Подключение к БД, миграции
 │   │   │   ├── integrations/       # Интеграция с внешними сервисами (SSO, API)
 │   │   │   ├── models/             # Модели базы данных
+│   │   │   │    ├── __init.py__
+│   │   │   │    ├── base.py        # Базовая модель SQLAlchemy
+│   │   │   │    └── dummy.py       # Временная модель-заглушка
 │   │   │   ├── repositories/       # Скрипты для I/O логики (DAO)
 │   │   │   ├── schemas/            # Pydantic-схемы
 │   │   │   ├── services/           # Бизнес-логика
@@ -59,7 +64,7 @@ PST_HOST=localhost
 
 3. Применить миграции к базе данных
 ```commandline
-alembic upgrade head
+alembic revision --autogenerate & alembic upgrade head
 ```
 
 # Запуск приложения
