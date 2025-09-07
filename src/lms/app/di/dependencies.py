@@ -6,6 +6,6 @@ async def get_db():
     """
     try:
         async with AsyncSessionLocal() as session:
-            yield session
+            return session
     finally:
         session.close()

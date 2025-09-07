@@ -1,6 +1,6 @@
 from datetime import timezone, datetime
 from sqlalchemy.orm import Mapped, mapped_column
-from src.lms.app.models import Base
+from ..models import Base
 
 class Dummy(Base):
     __tablename__ = "dummy"
