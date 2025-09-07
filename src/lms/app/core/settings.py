@@ -23,3 +23,4 @@ class Settings(BaseSettings):
         env_prefix = "LMS_"
         env_file = utils.get_root_path() / ".env"
 
+
