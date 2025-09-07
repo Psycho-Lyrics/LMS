@@ -2,6 +2,8 @@ import uvicorn
 
 from src.lms.app.core.settings import Settings
 from src.lms.app.core.log_configs import LogSetup
+
+from src.lms.app.poetry_cli.alembic import alembic_migrate, alembic_upgrade
 from src.lms.app.main import fastapi_app
 
 # --- Инициализация конфигурации приложения ---
@@ -9,6 +11,13 @@ settings = Settings()
 Log_setup = LogSetup()
 
 def main():
+    print("Starting LMS")
+
+    print("Инициализация миграций:")
+    alembic_migrate()
+
+    print("Закрепление миграций:")
+    alembic_upgrade()
 
     uvicorn.run(
         app=fastapi_app,
