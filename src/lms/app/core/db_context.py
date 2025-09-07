@@ -2,7 +2,6 @@ import sqlalchemy.schema
 
 from sqlalchemy import text
 from ..db.settings import async_engine
-from ..models import Base
 from ..db.settings import AsyncSessionLocal
 
 

@@ -1,5 +1,6 @@
 import asyncio
 import uvicorn
+import platform
 
 from src.lms.app.core.settings import Settings
 from src.lms.app.core.log_configs import LogSetup
