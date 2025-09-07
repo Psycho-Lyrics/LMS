@@ -52,15 +52,17 @@ poetry install --sync
 2. Добавить файл конфигурации .env в корне проекта
 ```dotenv
 # --- Приложение ---
-APP_PORT=5000
-APP_HOST=localhost
+LMS_APP_PORT=5000
+LMS_APP_HOST=localhost
 
 # --- PostgreSQL ---
-URL_DATABASE=postgresql+asyncpg://<пользователь>:<пароль>@<хост>/<база данных>
-PST_PORT=5432
-PST_HOST=localhost
+LMS_PST_USER=postgres
+LMS_PST_PASSWORD=0000
+LMS_PST_DATABASE=lms
+
+LMS_PST_PORT=5432
+LMS_PST_HOST=localhost
 ```
-Вместо пропусков вставить свои значение
 
 3. Применить миграции к базе данных
 ```commandline
