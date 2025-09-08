@@ -1,8 +1,8 @@
-"""empty message
+"""Add student_group association
 
-Revision ID: e358cdf50c48
-Revises: cece3de6e60d
-Create Date: 2025-09-07 15:33:41.082658
+Revision ID: 3f2401d9b721
+Revises: ae7cf0cb28d2
+Create Date: 2025-09-08 20:08:38.686595
 
 """
 from typing import Sequence, Union
@@ -12,8 +12,8 @@ import sqlalchemy as sa
 
 
 # revision identifiers, used by Alembic.
-revision: str = 'e358cdf50c48'
-down_revision: Union[str, Sequence[str], None] = 'cece3de6e60d'
+revision: str = '3f2401d9b721'
+down_revision: Union[str, Sequence[str], None] = 'ae7cf0cb28d2'
 branch_labels: Union[str, Sequence[str], None] = None
 depends_on: Union[str, Sequence[str], None] = None
 

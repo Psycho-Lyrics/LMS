@@ -1,6 +1,27 @@
-from ..models.base import Base
-from ..models.dummy import Dummy
-from ..models.course import Course
-from ..models.module import Module
-from ..models.module_section import ModuleSection
-from ..models.module_section_conetent import ModuleSectionContent
+from src.lms.app.models.base import Base
+
+# --- COURSES PACKAGE ---
+
+from src.lms.app.models.courses.course import Course
+from src.lms.app.models.courses.module import Module
+from src.lms.app.models.courses.module_section import ModuleSection
+
+# --- ACADEMIC PACKAGE ---
+
+from src.lms.app.models.academic.student_group import StudentGroup
+from src.lms.app.models.academic.semester_module import SemesterModule
+from src.lms.app.models.academic.grades import Grade
+
+# --- ASSESSMENTS PACKAGE
+
+from src.lms.app.models.assesments.assignment import Assignment
+from src.lms.app.models.assesments.assignment_type import AssignmentType
+from src.lms.app.models.assesments.group_assignment import GroupAssignments
+from src.lms.app.models.assesments.option import Option
+from src.lms.app.models.assesments.question import Question
+from src.lms.app.models.assesments.test import Test
+
+# --- USERS PACKAGE ---
+
+from src.lms.app.models.users.student_profile import StudentProfile
+from src.lms.app.models.users.teacher_profile import TeacherProfile
