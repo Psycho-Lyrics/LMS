@@ -1,9 +1,6 @@
 import subprocess
 import logging
 import typer
-
-from src.lms.run import run
-
 from src.lms.app.core.utils import get_root_path
 
 

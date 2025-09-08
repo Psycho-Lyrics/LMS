@@ -1,7 +1,7 @@
 import logging
 import typer
 
-from src.lms.run import run
+from src.lms.run import main
 from . import alembic_cli
 
 from src.lms.app.core.utils import get_root_path
@@ -19,4 +19,4 @@ def start(migration: bool = False):
         alembic_cli.upgrade()
 
     logger.info(migration)
-    run()
+    main()
