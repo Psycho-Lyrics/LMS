@@ -2,11 +2,18 @@ import asyncio
 
 from logging.config import fileConfig
 
-from sqlalchemy import pool
+from sqlalchemy import pool, create_engine
 from sqlalchemy.engine import Connection
-from sqlalchemy.ext.asyncio import async_engine_from_config
+from sqlalchemy.ext.asyncio import async_engine_from_config, create_async_engine
 
-from src.lms.app.models import Base, Module, ModuleSection, ModuleSectionContent, Course
+from src.lms.app.models import (
+    Base, Module, ModuleSection, Course, StudentGroup,
+    SemesterModule, Grade, Assignment, AssignmentType, GroupAssignments, Option, Question, Test,
+    StudentProfile, TeacherProfile
+)
+from src.lms.app.models.association_tables.student_group_course_association import student_group_course_association
+from src.lms.app.models.association_tables.assignment_test_association import assignment_test_association
+from src.lms.app.models.association_tables.student_group_association import student_group_association
 
 from alembic import context
 
@@ -53,6 +60,7 @@ def run_migrations_offline() -> None:
     context.configure(
         url=url,
         target_metadata=target_metadata,
+        include_schemas=True,
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
     )
