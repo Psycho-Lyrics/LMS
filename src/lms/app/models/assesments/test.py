@@ -1,5 +1,7 @@
+import uuid
 from typing import List
 
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import Integer, ForeignKey
 from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.testing.schema import mapped_column
@@ -9,12 +11,16 @@ from src.lms.app.models import Base
 class Test(Base):
     __tablename__ = "test"
 
-    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    id: Mapped[UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4
+    )
     number: Mapped[int] = mapped_column(Integer, nullable=False)
 
     questions: Mapped[List["Question"]] = relationship(back_populates='test')
 
-    module_id: Mapped[int] = mapped_column(ForeignKey('module.id'))
+    module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id'))
     modules: Mapped["Course"] = relationship(back_populates="tests")
 
     assignments: Mapped[List["Assignment"]] = relationship(

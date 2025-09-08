@@ -1,3 +1,6 @@
+import uuid
+
+from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy import String, ForeignKey
 from typing import List
@@ -7,7 +10,11 @@ from src.lms.app.models.association_tables.student_group_course_association impo
 class Course(Base):
     __tablename__ = "course"
 
-    id: Mapped[int] = mapped_column(primary_key=True)
+    id: Mapped[UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4
+    )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(nullable=False)
     image_url: Mapped[str] = mapped_column(nullable=False)
@@ -18,5 +25,5 @@ class Course(Base):
         secondary=student_group_course_association, back_populates="courses"
     )
 
-    teacher_profile_id: Mapped[int] = mapped_column(ForeignKey("teacher_profile.id"))
+    teacher_profile_id: Mapped[UUID] = mapped_column(ForeignKey("teacher_profile.id"))
     teacher_profile: Mapped["TeacherProfile"] = relationship(back_populates="courses")
