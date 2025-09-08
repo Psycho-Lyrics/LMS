@@ -20,7 +20,6 @@ class Course(Base):
     image_url: Mapped[str] = mapped_column(nullable=False)
 
     modules: Mapped[List["Module"]] = relationship(back_populates='course')
-    semester_modules: Mapped[List["SemesterModule"]] = relationship(back_populates="course")
     student_groups: Mapped[List["StudentGroup"]] = relationship(
         secondary=student_group_course_association, back_populates="courses"
     )

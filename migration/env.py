@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import async_engine_from_config, create_async_engine
 
 from src.lms.app.models import (
     Base, Module, ModuleSection, Course, StudentGroup,
-    SemesterModule, Grade, Assignment, AssignmentType, GroupAssignments, Option, Question, Test,
+    Grade, Assignment, AssignmentType, GroupAssignments, Option, Question, Test,
     StudentProfile, TeacherProfile
 )
 from src.lms.app.models.association_tables.student_group_course_association import student_group_course_association

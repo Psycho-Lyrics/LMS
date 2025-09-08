@@ -22,6 +22,12 @@ class Assignment(Base):
 
     assignment_type_id: Mapped[UUID] = mapped_column(ForeignKey("assignment_type.id"))
     assignment_types: Mapped["AssignmentType"] = relationship(back_populates="assignments")
+
+    course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id'))
+    course: Mapped["Course"] = relationship(back_populates="modules")
+
+    grades: Mapped[List["Grade"]] = relationship(back_populates='assignment')
+
     group_assignments: Mapped[List["GroupAssignments"]] = relationship(back_populates='assignments')
 
     tests: Mapped[List["Test"]] = relationship(

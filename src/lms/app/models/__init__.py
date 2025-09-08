@@ -9,7 +9,6 @@ from src.lms.app.models.courses.module_section import ModuleSection
 # --- ACADEMIC PACKAGE ---
 
 from src.lms.app.models.academic.student_group import StudentGroup
-from src.lms.app.models.academic.semester_module import SemesterModule
 from src.lms.app.models.academic.grades import Grade
 
 # --- ASSESSMENTS PACKAGE

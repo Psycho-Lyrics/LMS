@@ -17,9 +17,10 @@ class Grade(Base):
     )
     grade_value: Mapped[int] = mapped_column(Integer, nullable=False)
     date_given:  Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    comment: Mapped[str]
 
-    semester_module_id: Mapped[UUID] = mapped_column(ForeignKey('semester_module.id'))
-    semester_modules: Mapped["SemesterModule"] = relationship(back_populates="grades")
+    assignment_id: Mapped[UUID] = mapped_column(ForeignKey("assignment.id"))
+    assignment: Mapped["Assignment"] = relationship(back_populates="grades")
 
     student_profile_id: Mapped[UUID] = mapped_column(ForeignKey("student_profile.id"))
     student: Mapped["StudentProfile"] = relationship(back_populates="grades")
