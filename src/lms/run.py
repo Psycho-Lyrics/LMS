@@ -1,18 +1,15 @@
 import asyncio
 import uvicorn
-import platform
 
 from src.lms.app.core.settings import Settings
 from src.lms.app.core.log_configs import LogSetup
-
 from src.lms.app.main import fastapi_app, init_main
-
 
 # --- Инициализация конфигурации приложения ---
 settings = Settings()
 Log_setup = LogSetup()
 
-def run():
+def main():
     asyncio.run(init_main())
 
     uvicorn.run(

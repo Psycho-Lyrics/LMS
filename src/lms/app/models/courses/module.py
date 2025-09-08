@@ -1,0 +1,23 @@
+import uuid
+
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy import String, ForeignKey
+from src.lms.app.models import Base
+from typing import List
+
+class Module(Base):
+    __tablename__ = "module"
+
+    id: Mapped[UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4
+    )
+    name: Mapped[str] = mapped_column(String(2555), nullable=False)
+
+    module_sections: Mapped[List['ModuleSection']] = relationship(back_populates='module')
+
+    tests: Mapped[List["Test"]] = relationship(back_populates='modules')
+    course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id'))
+    course: Mapped["Course"] = relationship(back_populates="modules")

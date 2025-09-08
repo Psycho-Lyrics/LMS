@@ -1,0 +1,23 @@
+import uuid
+from typing import List
+
+from sqlalchemy.dialects.postgresql import UUID
+from sqlalchemy.orm import Mapped, relationship
+from sqlalchemy.testing.schema import mapped_column
+from src.lms.app.models import Base
+from src.lms.app.models.association_tables.student_group_association import student_group_association
+
+class StudentProfile(Base):
+    __tablename__ = "student_profile"
+
+    id: Mapped[UUID] = mapped_column(
+        UUID(as_uuid=True),
+        primary_key=True,
+        default=uuid.uuid4
+    )
+
+    tests: Mapped[List["StudentGrop"]] = relationship(
+        secondary=student_group_association, back_populates="assignments"
+    )
+
+    grades: Mapped[List["Grade"]] = relationship(back_populates="student")
