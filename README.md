@@ -23,6 +23,10 @@ LMS/
 │   │   │   ├── integrations/       # Интеграция с внешними сервисами (SSO, API)
 │   │   │   ├── models/             # Модели базы данных
 │   │   │   ├── poetry_cli/         # Содержит скрипты для работы в виртуальном окружении Poetry
+│   │   │   │    ├── main/              # Хранит области для централизации контекста (app, db..)
+│   │   │   │    ├── __init__.py    
+│   │   │   │    ├── alembic_cli.py     # Скрипты для работы с alembic
+│   │   │   │    └── run_application.py # Скрипты для запуска приложения
 │   │   │   ├── repositories/       # Скрипты для I/O логики (DAO)
 │   │   │   ├── schemas/            # Pydantic-схемы
 │   │   │   ├── services/           # Бизнес-логика
@@ -80,4 +84,16 @@ poetry run db-upgrade
 Пребывая в корневом каталоге проекта, воспользуйтесь командой:
 ```powershell
 poetry run start
+```
+
+# Перечень доступных команд
+Для корректной работы команд важно находится в корне проекта
+## app:
+```powershell
+poetry run app start [OPTION: --migration] - запуск FastApi + Uvicorn
+```
+## db:
+```poweshell
+poetry run db migrate - Генерация миграции
+poetry run db upgrade - Закрепление миграции
 ```
