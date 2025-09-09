@@ -12,3 +12,7 @@ class CourseService:
     async def get_all(self):
         courses = await self.course_repo.get_all()
         return [CourseSchema.model_validate(c) for c in courses]
+
+    async def get_by_id(self, course_id):
+        course = await self.course_repo.get_by_id(course_id)
+        return CourseSchema.model_validate(course)

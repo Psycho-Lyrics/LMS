@@ -17,3 +17,7 @@ async def create_course(
 @course_router.get("/", response_model=List[CourseSchema], status_code=status.HTTP_200_OK)
 async def get_courses(course_service: CourseServiceAnnotation):
     return await course_service.get_all()
+
+@course_router.get("/{course_id}", response_model=CourseSchema, status_code=status.HTTP_200_OK)
+async def get_course_by(course_id, course_service: CourseServiceAnnotation):
+    return await course_service.get_by_id(course_id)
