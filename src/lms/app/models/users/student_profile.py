@@ -16,8 +16,8 @@ class StudentProfile(Base):
         default=uuid.uuid4
     )
 
-    tests: Mapped[List["StudentGrop"]] = relationship(
-        secondary=student_group_association, back_populates="assignments"
+    student_group: Mapped[List["StudentGroup"]] = relationship(
+        secondary=student_group_association, back_populates="students"
     )
 
     grades: Mapped[List["Grade"]] = relationship(back_populates="student")

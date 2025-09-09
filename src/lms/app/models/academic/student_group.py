@@ -28,5 +28,5 @@ class StudentGroup(Base):
     )
 
     students: Mapped[List["StudentProfile"]] = relationship(
-        secondary=student_group_association, back_populates="assignments"
+        secondary=student_group_association, back_populates="student_group"
     )

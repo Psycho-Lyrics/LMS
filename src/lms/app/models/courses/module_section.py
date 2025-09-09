@@ -21,4 +21,4 @@ class ModuleSection(Base):
     content: Mapped[dict] = mapped_column(JSONB, nullable=False)
 
     module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id'))
-    module: Mapped['Module'] = relationship(back_populates='module_sections')
+    modules: Mapped['Module'] = relationship(back_populates='module_sections')

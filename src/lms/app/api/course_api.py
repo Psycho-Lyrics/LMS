@@ -12,3 +12,4 @@ async def create_course(
         course_service: CourseServiceAnnotation
 ):
     return await course_service.add_new_course(course_data)
+
