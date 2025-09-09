@@ -1,4 +1,6 @@
 from pydantic import BaseModel, ConfigDict
+from typing import List
+from src.lms.app.schemas.module_schema import ModuleSchema
 from uuid import UUID
 
 
@@ -15,5 +17,13 @@ class CourseSchema(BaseModel):
     name: str
     description: str
     image_url: str
+
+    model_config = ConfigDict(from_attributes=True)
+
+class CourseSchemaById(BaseModel):
+    name: str
+    description: str
+
+    modules: List[ModuleSchema]
 
     model_config = ConfigDict(from_attributes=True)

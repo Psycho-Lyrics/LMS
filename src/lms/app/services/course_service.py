@@ -1,4 +1,4 @@
-from ..schemas.course_schema import CreateCourseSchema, CourseSchema
+from ..schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
 from .. repositories.course_repo import CourseRepo
 
 class CourseService:
@@ -14,5 +14,5 @@ class CourseService:
         return [CourseSchema.model_validate(c) for c in courses]
 
     async def get_by_id(self, course_id):
-        course = await self.course_repo.get_by_id(course_id)
-        return CourseSchema.model_validate(course)
+        course = await self.course_repo.get_by_id(course_id, relationships=["modules.module_sections"])
+        return CourseSchemaById.model_validate(course)

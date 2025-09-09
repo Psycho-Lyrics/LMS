@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status
-from ..schemas.course_schema import CreateCourseSchema, CourseSchema
+from ..schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
 from ..di.annotated import CourseServiceAnnotation
 from typing import List
 
@@ -18,6 +18,6 @@ async def create_course(
 async def get_courses(course_service: CourseServiceAnnotation):
     return await course_service.get_all()
 
-@course_router.get("/{course_id}", response_model=CourseSchema, status_code=status.HTTP_200_OK)
+@course_router.get("/{course_id}", response_model=CourseSchemaById, status_code=status.HTTP_200_OK)
 async def get_course_by(course_id, course_service: CourseServiceAnnotation):
     return await course_service.get_by_id(course_id)
