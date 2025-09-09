@@ -14,7 +14,7 @@ class Module(Base):
         primary_key=True,
         default=uuid.uuid4
     )
-    name: Mapped[str] = mapped_column(String(2555), nullable=False)
+    name: Mapped[str] = mapped_column(String(255), nullable=False)
 
     module_sections: Mapped[List['ModuleSection']] = relationship(back_populates='modules')
 
