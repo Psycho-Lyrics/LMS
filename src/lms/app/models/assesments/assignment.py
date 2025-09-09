@@ -24,7 +24,7 @@ class Assignment(Base):
     assignment_types: Mapped["AssignmentType"] = relationship(back_populates="assignments")
 
     course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id'))
-    course: Mapped["Course"] = relationship(back_populates="modules")
+    course: Mapped["Course"] = relationship(back_populates="assignments")
 
     grades: Mapped[List["Grade"]] = relationship(back_populates='assignment')
 

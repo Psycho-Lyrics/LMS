@@ -21,7 +21,7 @@ class Test(Base):
     questions: Mapped[List["Question"]] = relationship(back_populates='test')
 
     module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id'))
-    modules: Mapped["Course"] = relationship(back_populates="tests")
+    modules: Mapped["Module"] = relationship(back_populates="tests")
 
     assignments: Mapped[List["Assignment"]] = relationship(
         secondary=assignment_test_association, back_populates="tests"

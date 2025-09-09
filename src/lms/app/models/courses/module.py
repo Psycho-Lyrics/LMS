@@ -16,7 +16,7 @@ class Module(Base):
     )
     name: Mapped[str] = mapped_column(String(2555), nullable=False)
 
-    module_sections: Mapped[List['ModuleSection']] = relationship(back_populates='module')
+    module_sections: Mapped[List['ModuleSection']] = relationship(back_populates='modules')
 
     tests: Mapped[List["Test"]] = relationship(back_populates='modules')
     course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id'))
