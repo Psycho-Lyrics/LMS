@@ -1,4 +1,4 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from uuid import UUID
 
 
@@ -8,8 +8,7 @@ class CreateCourseSchema(BaseModel):
     image_url: str
     teacher_profile_id: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)
 
 class CourseSchema(BaseModel):
     id: UUID
@@ -17,5 +16,4 @@ class CourseSchema(BaseModel):
     description: str
     image_url: str
 
-    class Config:
-        from_attributes = True
+    model_config = ConfigDict(from_attributes=True)

@@ -1,7 +1,9 @@
 from .. db.settings import AsyncSessionLocal
 from ..repositories.course_repo import CourseRepo
+from src.lms.app.repositories.module_repo import ModuleRepo
+from src.lms.app.services.module_service import ModuleService
 from fastapi import Depends
-from sqlalchemy.orm import Session
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..services.course_service import CourseService
 
@@ -13,11 +15,23 @@ async def get_db():
         async with AsyncSessionLocal() as session:
             return session
     finally:
-        session.close()
+        await session.close()
 
-def get_course_repo(session: Session = Depends(get_db)) -> CourseRepo:
+# --- Depends для репозиториев ---
+
+def get_course_repo(session: AsyncSession = Depends(get_db)) -> CourseRepo:
     return CourseRepo(session=session)
+
+def get_module_repo(session: AsyncSession = Depends(get_db)) -> ModuleRepo:
+    return ModuleRepo(session=session)
+
+
+# --- Depends для сервисов ---
 
 def get_course_service(course_repo: CourseRepo = Depends(get_course_repo)) -> CourseService:
     return CourseService(course_repo=course_repo)
+
+def get_module_service(module_repo: ModuleRepo = Depends(get_module_repo),
+                       course_repo: CourseRepo = Depends(get_course_repo)) -> ModuleService:
+    return ModuleService(module_repo, course_repo)
 

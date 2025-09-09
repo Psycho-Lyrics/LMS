@@ -1,6 +1,10 @@
+from typing import List
+
 from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
 
 class BaseRepo:
     def __init__(self, model, session: AsyncSession):
@@ -19,20 +23,25 @@ class BaseRepo:
 
         return new_instance
 
-    async def get_all(self):
+    async def get_all(self, relationships: List[str] = None):
         query = select(self.model)
 
+        if relationships:
+            for rel in relationships:
+                query = query.options(selectinload(getattr(self.model, rel)))
+
         result = await self.session.execute(query)
-
-        records = result.scalars().all()
-
+        records = result.scalars().unique().all()
         return records
 
-    async def get_by_id(self, uuid):
+    async def get_by_id(self, uuid, relationships: List[str] = None):
         query = select(self.model).filter_by(id=uuid)
 
-        result = await self.session.execute(query)
+        if relationships:
+            for rel in relationships:
+                query = query.options(selectinload(getattr(self.model, rel)))
 
+        result = await self.session.execute(query)
         record = result.scalar_one_or_none()
 
         return record
