@@ -1,4 +1,5 @@
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy import select
 
 class BaseRepo:
     def __init__(self, model, session):
@@ -16,3 +17,12 @@ class BaseRepo:
             raise e
 
         return new_instance
+
+    async def get_all(self):
+        query = select(self.model)
+
+        result = await self.session.execute(query)
+
+        records = result.scalars().all()
+
+        return records
