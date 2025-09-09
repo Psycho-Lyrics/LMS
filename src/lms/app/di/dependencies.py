@@ -1,11 +1,17 @@
-from .. db.settings import AsyncSessionLocal
-from ..repositories.course_repo import CourseRepo
+from src.lms.app.db.settings import AsyncSessionLocal
+
+from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
+from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
+
 from src.lms.app.services.module_service import ModuleService
+from src.lms.app.services.module_section_service import ModuleSectionService
+from src.lms.app.services.course_service import CourseService
+
 from fastapi import Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from ..services.course_service import CourseService
+
 
 async def get_db():
     """
@@ -25,6 +31,9 @@ def get_course_repo(session: AsyncSession = Depends(get_db)) -> CourseRepo:
 def get_module_repo(session: AsyncSession = Depends(get_db)) -> ModuleRepo:
     return ModuleRepo(session=session)
 
+def get_module_section_repo(session: AsyncSession = Depends(get_db)) -> ModuleSectionRepo:
+    return ModuleSectionRepo(session=session)
+
 
 # --- Depends для сервисов ---
 
@@ -35,3 +44,6 @@ def get_module_service(module_repo: ModuleRepo = Depends(get_module_repo),
                        course_repo: CourseRepo = Depends(get_course_repo)) -> ModuleService:
     return ModuleService(module_repo, course_repo)
 
+def get_module_section_service(module_section_repo: ModuleSectionRepo = Depends(get_module_section_repo),
+                               module_repo: ModuleRepo = Depends(get_module_repo)) -> ModuleSectionService:
+    return ModuleSectionService(module_section_repo, module_repo)
