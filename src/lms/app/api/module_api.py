@@ -1,6 +1,7 @@
 from fastapi import APIRouter, status
-from ..schemas.module_schema import CreateModuleSchema
-from ..di.annotated import ModuleServiceAnnotation
+from src.lms.app.schemas.module_schema import CreateModuleSchema
+from src.lms.app.di.annotated import ModuleServiceAnnotation
+
 
 module_router = APIRouter(
     prefix="/modules"
@@ -13,4 +14,13 @@ async def add_module(
         module_service: ModuleServiceAnnotation):
 
     return await module_service.add_new_module(course_id, module_data)
+
+
+@module_router.delete("/{module_id}", status_code=status.HTTP_200_OK)
+async def delete_module(
+        module_id,
+        module_service: ModuleServiceAnnotation
+):
+    return await module_service.delete(module_id)
+
 

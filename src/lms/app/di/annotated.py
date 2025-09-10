@@ -7,6 +7,8 @@ from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
 
 AsyncLocalSession = Annotated[Session, Depends(get_db)]
+
 CourseServiceAnnotation = Annotated[CourseService, Depends(get_course_service)]
+
 ModuleServiceAnnotation = Annotated[ModuleService, Depends(get_module_service)]
 ModuleSectionServiceAnnotation = Annotated[ModuleSectionService, Depends(get_module_section_service)]

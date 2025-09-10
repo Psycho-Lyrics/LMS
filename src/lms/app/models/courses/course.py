@@ -20,7 +20,7 @@ class Course(Base):
     image_path: Mapped[str] = mapped_column(nullable=False)
 
     assignments: Mapped[List["Assignment"]] = relationship(back_populates="course")
-    modules: Mapped[List["Module"]] = relationship(back_populates='course')
+    modules: Mapped[List["Module"]] = relationship(back_populates='course', cascade="all, delete-orphan")
     student_groups: Mapped[List["StudentGroup"]] = relationship(
         secondary=student_group_course_association, back_populates="courses"
     )
