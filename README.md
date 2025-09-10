@@ -95,7 +95,7 @@ poetry run start
 Для корректной работы команд важно находится в корне проекта
 ## app:
 ```powershell
-poetry run app start [OPTION: --migration] - запуск FastApi + Uvicorn
+poetry run app start [OPTION: --migration --reload] - запуск FastApi + Uvicorn
 ```
 ## db:
 ```poweshell
