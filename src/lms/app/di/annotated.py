@@ -1,7 +1,9 @@
 from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.orm import Session
-from src.lms.app.di.dependencies import get_db, get_course_service, get_module_service, get_module_section_service
+
+from lms.app.services.test_service import TestService
+from src.lms.app.di.dependencies import get_db, get_course_service, get_module_service, get_module_section_service, get_test_service
 from src.lms.app.services.course_service import CourseService
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
@@ -10,3 +12,4 @@ AsyncLocalSession = Annotated[Session, Depends(get_db)]
 CourseServiceAnnotation = Annotated[CourseService, Depends(get_course_service)]
 ModuleServiceAnnotation = Annotated[ModuleService, Depends(get_module_service)]
 ModuleSectionServiceAnnotation = Annotated[ModuleSectionService, Depends(get_module_section_service)]
+TestServiceAnnotation = Annotated[TestService, Depends(get_test_service)]
