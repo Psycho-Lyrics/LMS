@@ -17,6 +17,7 @@ class BaseRepo:
         self.model = model
         self.session = session
 
+
     async def add_instance(self, data):
         new_instance = self.model(**data)
         self.session.add(new_instance)
@@ -28,6 +29,7 @@ class BaseRepo:
 
         return new_instance
 
+
     async def get_all(self, relationships: List[str] = None):
         query = select(self.model)
 
@@ -38,6 +40,7 @@ class BaseRepo:
         result = await self.session.execute(query)
         records = result.scalars().unique().all()
         return records
+
 
     # async def get_by_id(self, uuid, relationships: List[str] = None):
     #     query = select(self.model).filter_by(id=uuid)
@@ -73,3 +76,14 @@ class BaseRepo:
         record = result.scalar_one_or_none()
 
         return record
+
+
+    async def delete_by_id(self, uuid):
+        instance = await self.session.get(self.model, uuid)
+
+        if not instance:
+            raise ValueError(f"{self.model.__name__} with id {uuid} not found")
+
+        await self.session.delete(instance)
+        await self.session.commit()
+        return True
