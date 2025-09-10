@@ -1,7 +1,13 @@
+import logging
+
 from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.ext.asyncio import AsyncSession
+
+logger = logging.getLogger("lms")
+
 
 class BaseRepo:
-    def __init__(self, model, session):
+    def __init__(self, model, session: AsyncSession):
         self.model = model
         self.session = session
 
@@ -13,6 +19,5 @@ class BaseRepo:
             await self.session.commit()
         except SQLAlchemyError as e:
             await self.session.rollback()
-            raise e
 
         return new_instance
