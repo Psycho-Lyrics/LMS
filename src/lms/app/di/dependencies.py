@@ -1,3 +1,4 @@
+from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 from lms.app.repositories.test_repo import TestRepo
 from lms.app.services.test_service import TestService
 from src.lms.app.db.settings import AsyncSessionLocal
@@ -46,11 +47,15 @@ def get_module_section_repo(session: AsyncSession = Depends(get_db)) -> ModuleSe
 def get_test_repo(session: AsyncSession = Depends(get_db)) -> TestRepo:
     return TestRepo(session=session)
 
+def get_teacher_profile_repo(session: AsyncSession = Depends(get_db)) -> TeacherProfileRepo:
+    return TeacherProfileRepo(session)
+
 
 # --- Depends для сервисов ---
 
-def get_course_service(course_repo: CourseRepo = Depends(get_course_repo)) -> CourseService:
-    return CourseService(course_repo=course_repo)
+def get_course_service(course_repo: CourseRepo = Depends(get_course_repo),
+                       teacher_profile_repo: TeacherProfileRepo = Depends(get_teacher_profile_repo)) -> CourseService:
+    return CourseService(course_repo, teacher_profile_repo)
 
 def get_module_service(module_repo: ModuleRepo = Depends(get_module_repo),
                        course_repo: CourseRepo = Depends(get_course_repo)) -> ModuleService:
