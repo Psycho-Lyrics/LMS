@@ -2,6 +2,7 @@ import os
 import logging
 
 from pathlib import Path
+import uuid
 
 
 logger = logging.getLogger("lms")
@@ -29,3 +30,11 @@ def make_static_dirs():
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
+
+
+def is_valid_uuid(val):
+    try:
+        uuid.UUID(str(val))
+        return True
+    except ValueError:
+        return False

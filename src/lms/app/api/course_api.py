@@ -3,7 +3,7 @@ import logging
 
 from fastapi import APIRouter, status, Form, File, UploadFile
 
-from src.lms.app.schemas.course_schema import CreateCourseSchema
+from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
 from src.lms.app.di.annotated import CourseServiceAnnotation
 from src.lms.app.core.utils import get_static_path
 
@@ -14,7 +14,7 @@ course_router = APIRouter(
     prefix="/courses"
 )
 
-@course_router.post("/", response_model=CreateCourseSchema, status_code=status.HTTP_201_CREATED)
+@course_router.post("/", response_model=CourseSchema, status_code=status.HTTP_201_CREATED)
 async def create_course(
         course_service: CourseServiceAnnotation,
 
@@ -46,3 +46,10 @@ async def create_course(
     # --- Ответ сервера ---
     return course
 
+@course_router.get("/", response_model=List[CourseSchema], status_code=status.HTTP_200_OK)
+async def get_courses(course_service: CourseServiceAnnotation):
+    return await course_service.get_all()
+
+@course_router.get("/{course_id}", response_model=CourseSchemaById, status_code=status.HTTP_200_OK)
+async def get_course_by(course_id, course_service: CourseServiceAnnotation):
+    return await course_service.get_by_id(course_id)
