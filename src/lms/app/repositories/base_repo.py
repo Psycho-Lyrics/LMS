@@ -34,19 +34,6 @@ class BaseRepo:
         records = result.scalars().unique().all()
         return records
 
-    # async def get_by_id(self, uuid, relationships: List[str] = None):
-    #     query = select(self.model).filter_by(id=uuid)
-    #
-    #     if relationships:
-    #         for rel in relationships:
-    #             query = query.options(selectinload(getattr(self.model, rel)))
-    #
-    #     result = await self.session.execute(query)
-    #     record = result.scalar_one_or_none()
-    #
-    #     return record
-
-
     async def get_by_id(self, uuid, relationships: List[str] = None):
         query = select(self.model).filter_by(id=uuid)
 
