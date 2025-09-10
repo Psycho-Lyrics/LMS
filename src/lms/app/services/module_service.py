@@ -26,3 +26,8 @@ class ModuleService:
         await self.module_repo.add_module(course, create_course_schema.model_dump())
 
         return {"message": "Модуль успешно добавлен"}
+
+
+    async def delete(self, module_uuid: int):
+        await self.module_repo.delete_by_id(module_uuid)
+        return {"message": "Модуль успешно удалён"}

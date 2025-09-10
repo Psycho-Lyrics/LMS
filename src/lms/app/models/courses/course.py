@@ -17,10 +17,10 @@ class Course(Base):
     )
     name: Mapped[str] = mapped_column(String(255), nullable=False)
     description: Mapped[str] = mapped_column(nullable=False)
-    image_url: Mapped[str] = mapped_column(nullable=False)
+    image_path: Mapped[str] = mapped_column(nullable=False)
 
     assignments: Mapped[List["Assignment"]] = relationship(back_populates="course")
-    modules: Mapped[List["Module"]] = relationship(back_populates='course')
+    modules: Mapped[List["Module"]] = relationship(back_populates='course', cascade="all, delete-orphan")
     student_groups: Mapped[List["StudentGroup"]] = relationship(
         secondary=student_group_course_association, back_populates="courses"
     )

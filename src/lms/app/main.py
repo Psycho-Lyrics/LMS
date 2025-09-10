@@ -1,10 +1,11 @@
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 from src.lms.app.api.course_api import course_router
+
 from src.lms.app.api.module_api import module_router
 from src.lms.app.api.module_section_api import module_section_router
+
 from src.lms.app.api.test_api import test_router
-from src.lms.app.core.db_context import hello_from_db
 
 
 app_v1 = FastAPI(
@@ -38,5 +39,3 @@ fastapi_app.add_middleware(
 
 fastapi_app.mount("/api/v1", app_v1)
 
-async def init_main():
-    await hello_from_db()

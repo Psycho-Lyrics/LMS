@@ -1,7 +1,12 @@
+import logging
+
+from src.lms.app.repositories.base_repo import BaseRepo
+from src.lms.app.models.courses.course import Course
+
 from sqlalchemy.exc import SQLAlchemyError
 
-from .base_repo import BaseRepo
-from ..models import Course
+loggger = logging.getLogger("lms")
+
 
 class CourseRepo(BaseRepo):
     def __init__(self, session):

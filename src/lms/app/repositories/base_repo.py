@@ -1,9 +1,15 @@
+import logging
+
 from typing import List
 
 from sqlalchemy.exc import SQLAlchemyError
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+
+
+logger = logging.getLogger("lms")
 
 
 class BaseRepo:
@@ -11,10 +17,10 @@ class BaseRepo:
         self.model = model
         self.session = session
 
+
     async def add_instance(self, data):
         new_instance = self.model(**data)
         self.session.add(new_instance)
-
         try:
             await self.session.commit()
         except SQLAlchemyError as e:
@@ -22,6 +28,7 @@ class BaseRepo:
             raise e
 
         return new_instance
+
 
     async def get_all(self, relationships: List[str] = None):
         query = select(self.model)
@@ -51,8 +58,18 @@ class BaseRepo:
                         current_model_class = getattr(current_model_class, part).property.mapper.class_
                 query = query.options(load_option)
 
-
         result = await self.session.execute(query)
         record = result.scalar_one_or_none()
 
         return record
+
+
+    async def delete_by_id(self, uuid):
+        instance = await self.session.get(self.model, uuid)
+
+        if not instance:
+            raise ValueError(f"{self.model.__name__} with id {uuid} not found")
+
+        await self.session.delete(instance)
+        await self.session.commit()
+        return True

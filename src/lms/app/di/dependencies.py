@@ -1,6 +1,7 @@
 from lms.app.repositories.test_repo import TestRepo
 from lms.app.services.test_service import TestService
 from src.lms.app.db.settings import AsyncSessionLocal
+import logging
 
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
@@ -8,18 +9,27 @@ from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
+
 from src.lms.app.services.course_service import CourseService
 from fastapi import Depends
+
 from sqlalchemy.ext.asyncio import AsyncSession
+
+from src.lms.app.db.settings import AsyncSessionLocal
+from src.lms.app.repositories.course_repo import CourseRepo
+from src.lms.app.services.course_service import CourseService
+
+
+logger = logging.getLogger("lms")
+
+
 
 async def get_db():
     """
     Функция-зависимость. Создаёт локальную сессию с базой данных и закрывает её.
     """
-    try:
-        async with AsyncSessionLocal() as session:
-            return session
-    finally:
+    async with AsyncSessionLocal() as session:
+        yield session
         await session.close()
 
 # --- Depends для репозиториев ---
