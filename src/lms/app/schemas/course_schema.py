@@ -7,7 +7,7 @@ from uuid import UUID
 class CreateCourseSchema(BaseModel):
     name: str
     description: str
-    image_url: str
+    image_path: str
     teacher_profile_id: str
 
     model_config = ConfigDict(from_attributes=True)
@@ -16,7 +16,7 @@ class CourseSchema(BaseModel):
     id: UUID
     name: str
     description: str
-    image_url: str
+    image_path: str
 
     model_config = ConfigDict(from_attributes=True)
 

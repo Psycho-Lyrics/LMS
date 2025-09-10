@@ -7,7 +7,7 @@ class CourseService:
 
     async def add_new_course(self, course_data: CreateCourseSchema):
         new_course = await self.course_repo.add_instance(course_data.model_dump())
-        return CreateCourseSchema.model_validate(new_course)
+        return CourseSchema.model_validate(new_course)
 
     async def get_all(self):
         courses = await self.course_repo.get_all()

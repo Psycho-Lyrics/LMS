@@ -1,6 +1,8 @@
 import aiofiles
 import logging
 
+from typing import List
+
 from fastapi import APIRouter, status, Form, File, UploadFile
 
 from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
@@ -20,7 +22,7 @@ async def create_course(
 
         name: str = Form(...),
         description: str = Form(...),
-        image_url: str = "#",
+        image_path: str = "#",
         teacher_profile_id: str = Form(...),
 
         image: UploadFile = File(...)
@@ -29,7 +31,7 @@ async def create_course(
     course_data = CreateCourseSchema(
         name=name,
         description=description,
-        image_url=image_url,
+        image_path=image_path,
         teacher_profile_id=teacher_profile_id
     )
 
@@ -40,11 +42,12 @@ async def create_course(
         await f.write(content)
 
     # --- Сохранение данных о новом курсе ---
-    course_data.image_url = str(current_image_path)
+    course_data.image_path = str(current_image_path)
     course = await course_service.add_new_course(course_data)
 
     # --- Ответ сервера ---
     return course
+
 
 @course_router.get("/", response_model=List[CourseSchema], status_code=status.HTTP_200_OK)
 async def get_courses(course_service: CourseServiceAnnotation):

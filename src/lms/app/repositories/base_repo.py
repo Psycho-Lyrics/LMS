@@ -20,7 +20,6 @@ class BaseRepo:
     async def add_instance(self, data):
         new_instance = self.model(**data)
         self.session.add(new_instance)
-
         try:
             await self.session.commit()
         except SQLAlchemyError as e:
