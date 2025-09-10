@@ -1,9 +1,15 @@
+import logging
+
 from typing import List
 
 from sqlalchemy.exc import SQLAlchemyError
+
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+
+
+logger = logging.getLogger("lms")
 
 
 class BaseRepo:
@@ -14,7 +20,6 @@ class BaseRepo:
     async def add_instance(self, data):
         new_instance = self.model(**data)
         self.session.add(new_instance)
-
         try:
             await self.session.commit()
         except SQLAlchemyError as e:
@@ -63,7 +68,6 @@ class BaseRepo:
                         load_option = load_option.selectinload(getattr(current_model_class, part))
                         current_model_class = getattr(current_model_class, part).property.mapper.class_
                 query = query.options(load_option)
-
 
         result = await self.session.execute(query)
         record = result.scalar_one_or_none()

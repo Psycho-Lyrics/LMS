@@ -18,5 +18,4 @@ def start(migration: bool = False):
         alembic_cli.migrate()
         alembic_cli.upgrade()
 
-    logger.info(migration)
     main()
