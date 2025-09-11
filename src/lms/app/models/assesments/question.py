@@ -1,6 +1,6 @@
 import uuid
 from typing import List
-from sqlalchemy import String, ForeignKey
+from sqlalchemy import String, ForeignKey, Integer
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 
@@ -18,11 +18,10 @@ class Question(Base):
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     question_type: Mapped[QuestionType] = mapped_column(nullable=False)
-    media_url: Mapped[str]
-    formula: Mapped[str]
-    score: Mapped[str] = mapped_column(nullable=False)
-
-    answer_data: Mapped[dict] = mapped_column(JSONB, nullable=False)
+    score: Mapped[int] = mapped_column(Integer, nullable=False)
+    media_url: Mapped[str] = mapped_column(nullable=True)
+    formula: Mapped[str] = mapped_column(nullable=True)
+    answer_data: Mapped[dict] = mapped_column(JSONB, nullable=True)
 
     options: Mapped[List["Option"]] = relationship(
         back_populates='question',
