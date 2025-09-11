@@ -52,7 +52,7 @@ async def get_image(
 ):
     course_image_path = await course_service.get_image(course_id)
     filename = Path(course_image_path).name
-    return FileResponse(course_image_path, media_type="image/jpeg", filename=filename)
+    return FileResponse(course_image_path, media_type="image/jpeg", content_disposition_type="inline", filename=filename)
 
 
 @course_router.get("/", response_model=List[CourseSchema], status_code=status.HTTP_200_OK)
