@@ -1,6 +1,7 @@
 import subprocess
 import logging
 import typer
+
 from src.lms.app.core.utils import get_root_path
 
 
@@ -9,12 +10,17 @@ migrate_typer = typer.Typer()
 
 
 @migrate_typer.command()
-def migrate():
-
+def migrate(
+        message: str = typer.Argument("", help="Set message for migration"),
+):
     logger.info("Генерация миграции...")
+    command = ["poetry", "run", "alembic", "revision", "--autogenerate"]
+
+    if message:
+        command.extend(["-m", message])
 
     result = subprocess.run(
-        ["poetry", "run", "alembic", "revision", "--autogenerate"],
+        command,
         cwd=get_root_path(),
         text=True
     )
