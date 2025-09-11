@@ -5,6 +5,14 @@ from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, 
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.core.utils import is_valid_uuid
 from fastapi import HTTPException
+import logging
+
+from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
+from src.lms.app.repositories.course_repo import CourseRepo
+
+
+logger = logging.getLogger("lms")
+
 
 class CourseService:
     def __init__(self, course_repo: CourseRepo, teacher_profile_repo: TeacherProfileRepo):
@@ -31,3 +39,7 @@ class CourseService:
     async def get_by_id(self, course_id):
         course = await self.course_repo.get_by_id(course_id, relationships=["modules.module_sections"])
         return CourseSchemaById.model_validate(course)
+
+    async def get_image(self, course_id):
+        course = await self.course_repo.get_by_id(course_id)
+        return course.image_path

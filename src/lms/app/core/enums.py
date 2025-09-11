@@ -12,3 +12,8 @@ class QuestionType(Enum):
     SINGLE="single",
     MULTIPLE="multiple"
     MATCHING="matching"
+
+class QuestionMediaType(Enum):
+    VIDEO="video"
+    PHOTO="photo"
+    FORMULA="formula"

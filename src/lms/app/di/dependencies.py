@@ -1,5 +1,6 @@
 from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 from lms.app.repositories.test_repo import TestRepo
+from lms.app.services.question_service import QuestionService
 from lms.app.services.test_service import TestService
 from src.lms.app.db.settings import AsyncSessionLocal
 import logging
@@ -19,11 +20,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from src.lms.app.db.settings import AsyncSessionLocal
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.services.course_service import CourseService
-
+from src.lms.app.repositories.question_repo import QuestionRepo
 
 logger = logging.getLogger("lms")
-
-
 
 async def get_db():
     """
@@ -50,6 +49,9 @@ def get_test_repo(session: AsyncSession = Depends(get_db)) -> TestRepo:
 def get_teacher_profile_repo(session: AsyncSession = Depends(get_db)) -> TeacherProfileRepo:
     return TeacherProfileRepo(session)
 
+def get_question_repo(session: AsyncSession = Depends(get_db)) -> QuestionRepo:
+    return QuestionRepo(session)
+
 
 # --- Depends для сервисов ---
 
@@ -67,3 +69,6 @@ def get_module_section_service(module_section_repo: ModuleSectionRepo = Depends(
 
 def get_test_service(test_repo: TestRepo = Depends(get_test_repo), module_repo: ModuleRepo = Depends(get_module_repo)) -> TestService:
     return TestService(test_repo, module_repo)
+
+def get_question_service(question_repo: QuestionRepo = Depends(get_question_repo), test_repo: TestRepo = Depends(get_test_repo)) -> QuestionService:
+    return QuestionService(question_repo, test_repo)

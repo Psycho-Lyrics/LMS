@@ -13,7 +13,7 @@ def start(migration: bool = False, reload: bool = False):
     logger.info("Запуск LMS..")
 
     if migration:
-        alembic_cli.migrate()
+        alembic_cli.migrate(message="Auto")
         alembic_cli.upgrade()
 
     main(reload)

@@ -25,3 +25,8 @@ class ModuleSectionService:
         await self.module_section_repo.add_module_section(module, create_module_section_schema.model_dump())
 
         return {"message": "Секция успешно добавлена"}
+
+
+    async def delete_module_section(self, module_section_id):
+        await self.module_section_repo.delete_by_id(module_section_id)
+        return {"message": "Занятие успешно удалено"}

@@ -1,6 +1,6 @@
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
-from .. core.settings import Settings
+from src.lms.app.core.settings import Settings
 
 settings = Settings()
 
