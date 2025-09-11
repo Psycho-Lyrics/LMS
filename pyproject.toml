@@ -1,14 +1,12 @@
-[project]
+[tool.poetry]
 name = "lms"
 version = "0.1.0"
 description = ""
 authors = [
-    {name = "Lyric",email = "vertiipavel0684@gmail.com"}
+    "Lyric <vertiipavel0684@gmail.com>", "Diemid <trotf233@gmail.com>"
 ]
 readme = "README.md"
-requires-python = ">=3.11"
 
-[tool.poetry]
 packages = [{include = "lms", from = "src"}]
 include = [
     "README.md"
@@ -19,7 +17,7 @@ app = "src.lms.app.poetry_cli.main.app:app"
 db = "src.lms.app.poetry_cli.main.db:db"
 
 [tool.poetry.dependencies]
-python="3.12"
+python=">=3.12.0"
 asyncpg = "^0.30.0"
 sqlalchemy = "^2.0.43"
 pydantic = "^2.11.7"
