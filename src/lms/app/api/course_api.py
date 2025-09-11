@@ -56,7 +56,7 @@ async def create_course(
 async def get_image(
         course_service: CourseServiceAnnotation,
         course_id: str,
-)
+):
     course_image_path = await course_service.get_image(course_id)
     filename = Path(course_image_path).name
     return FileResponse(course_image_path, media_type="image/jpeg", filename=filename)
