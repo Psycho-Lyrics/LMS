@@ -1,6 +1,9 @@
 import logging
 
-from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
+from fastapi import UploadFile
+
+from src.lms.app.core.utils import save_file
+from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById
 from src.lms.app.repositories.course_repo import CourseRepo
 
 
@@ -11,7 +14,8 @@ class CourseService:
     def __init__(self, course_repo: CourseRepo):
         self.course_repo = course_repo
 
-    async def add_new_course(self, course_data: CreateCourseSchema):
+    async def add_new_course(self, file: UploadFile, course_data: InputCreateCourseSchema):
+        await save_file(file, course_data.image_path)
         new_course = await self.course_repo.add_instance(course_data.model_dump())
         return CourseSchema.model_validate(new_course)
 

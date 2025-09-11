@@ -4,7 +4,7 @@ from src.lms.app.schemas.module_schema import ModuleSchema
 from uuid import UUID
 
 
-class CreateCourseSchema(BaseModel):
+class InputCreateCourseSchema(BaseModel):
     name: str
     description: str
     image_path: str
@@ -12,13 +12,14 @@ class CreateCourseSchema(BaseModel):
 
     model_config = ConfigDict(from_attributes=True)
 
+
 class CourseSchema(BaseModel):
     id: UUID
     name: str
     description: str
-    image_path: str
 
     model_config = ConfigDict(from_attributes=True)
+
 
 class CourseSchemaById(BaseModel):
     name: str
