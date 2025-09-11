@@ -3,7 +3,8 @@ from src.lms.app.schemas.test_schema import CreateTestSchema
 from src.lms.app.di.annotated import TestServiceAnnotation
 
 test_router = APIRouter(
-    prefix="/tests"
+    prefix="/tests",
+    tags=["tests"]
 )
 
 @test_router.post("/modules/{module_id}", status_code=status.HTTP_201_CREATED)

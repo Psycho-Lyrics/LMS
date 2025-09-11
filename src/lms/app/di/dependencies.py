@@ -1,18 +1,17 @@
+from lms.app.repositories.option_repo import OptionRepo
 from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 from lms.app.repositories.test_repo import TestRepo
 from lms.app.services.question_service import QuestionService
 from lms.app.services.test_service import TestService
-from src.lms.app.db.settings import AsyncSessionLocal
 import logging
 
-from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
+from src.lms.app.services.option_service import OptionService
 
-from src.lms.app.services.course_service import CourseService
 from fastapi import Depends
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -52,6 +51,9 @@ def get_teacher_profile_repo(session: AsyncSession = Depends(get_db)) -> Teacher
 def get_question_repo(session: AsyncSession = Depends(get_db)) -> QuestionRepo:
     return QuestionRepo(session)
 
+def get_option_repo(session: AsyncSession = Depends(get_db)) -> OptionRepo:
+    return OptionRepo(session)
+
 
 # --- Depends для сервисов ---
 
@@ -70,5 +72,10 @@ def get_module_section_service(module_section_repo: ModuleSectionRepo = Depends(
 def get_test_service(test_repo: TestRepo = Depends(get_test_repo), module_repo: ModuleRepo = Depends(get_module_repo)) -> TestService:
     return TestService(test_repo, module_repo)
 
-def get_question_service(question_repo: QuestionRepo = Depends(get_question_repo), test_repo: TestRepo = Depends(get_test_repo)) -> QuestionService:
-    return QuestionService(question_repo, test_repo)
+def get_question_service(question_repo: QuestionRepo = Depends(get_question_repo),
+                         test_repo: TestRepo = Depends(get_test_repo),
+                         option_repo: OptionRepo = Depends(get_option_repo)) -> QuestionService:
+    return QuestionService(question_repo, test_repo, option_repo)
+
+def get_option_service(option_repo: OptionRepo = Depends(get_option_repo), question_repo: QuestionRepo = Depends(get_question_repo)) -> OptionService:
+    return OptionService(option_repo, question_repo)

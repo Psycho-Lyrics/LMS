@@ -1,17 +1,18 @@
 import json
 
 from fastapi import APIRouter, Form, UploadFile, File, HTTPException
-from starlette.status import HTTP_201_CREATED
+from starlette.status import HTTP_201_CREATED, HTTP_200_OK
 
 from lms.app.core.utils import is_valid_uuid
-from src.lms.app.core.enums import QuestionType, QuestionMediaType
+from lms.app.schemas.options_schema import CreateOptionSchema
+from src.lms.app.core.enums import QuestionType
 from src.lms.app.schemas.question_schema import QuestionMediaSchema
-from uuid import UUID
+from typing import List
 
 from src.lms.app.schemas.question_schema import CreateQuestionSchema
 from src.lms.app.di.annotated import QuestionServiceAnnotation
 
-question_route = APIRouter(prefix="/questions")
+question_route = APIRouter(prefix="/questions", tags=["questions"])
 
 @question_route.post("/test/{test_id}", status_code=HTTP_201_CREATED)
 async def add_question_to_test(test_id,
@@ -36,3 +37,10 @@ async def add_question_to_test(test_id,
     )
 
     return await question_service.add_question_to_test(question_data, media_file)
+
+
+@question_route.post("/{question_id}/options", status_code=HTTP_200_OK)
+async def add_options_to_question(question_id,
+                                  question_service: QuestionServiceAnnotation,
+                                  options: List[CreateOptionSchema]):
+    return await question_service.add_options_to_question(question_id, options)

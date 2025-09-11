@@ -1,15 +1,10 @@
-
-
-from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
-from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
-from src.lms.app.repositories.course_repo import CourseRepo
-from src.lms.app.core.utils import is_valid_uuid
-from fastapi import HTTPException
 import logging
 
+from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
+from src.lms.app.core.utils import is_valid_uuid
+from fastapi import HTTPException
 from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
 from src.lms.app.repositories.course_repo import CourseRepo
-
 
 logger = logging.getLogger("lms")
 
