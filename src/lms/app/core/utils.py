@@ -1,8 +1,11 @@
 import os
 import logging
+import uuid
+import aiofiles
 
 from pathlib import Path
-import uuid
+
+from fastapi import UploadFile
 
 
 logger = logging.getLogger("lms")
@@ -30,6 +33,15 @@ def make_static_dirs():
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
+
+
+async def save_file(file: UploadFile, file_path: str):
+    # --- Запись файла в файловую структуру ОС ---
+    content = await file.read()
+    async with aiofiles.open(file_path, "wb") as f:
+        await f.write(content)
+
+    return file_path
 
 
 def is_valid_uuid(val):
