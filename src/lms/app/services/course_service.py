@@ -3,7 +3,10 @@ import logging
 from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 from src.lms.app.core.utils import is_valid_uuid
 from fastapi import HTTPException
-from src.lms.app.schemas.course_schema import CreateCourseSchema, CourseSchema, CourseSchemaById
+from fastapi import UploadFile
+
+from src.lms.app.core.utils import save_file
+from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById
 from src.lms.app.repositories.course_repo import CourseRepo
 
 logger = logging.getLogger("lms")
@@ -14,16 +17,14 @@ class CourseService:
         self.course_repo = course_repo
         self.teacher_profile_repo = teacher_profile_repo
 
-    async def add_new_course(self, course_data: CreateCourseSchema):
-
+    async def add_new_course(self, file: UploadFile, course_data: InputCreateCourseSchema):
         if not is_valid_uuid(course_data.teacher_profile_id):
             raise HTTPException(400, "Передан не верный формат uuid")
-
 
         if not await self.teacher_profile_repo.get_by_id(course_data.teacher_profile_id):
             raise HTTPException(404, "Преподаватель не найден по указанному uuid")
 
-
+        await save_file(file, course_data.image_path)
         new_course = await self.course_repo.add_instance(course_data.model_dump())
         return CourseSchema.model_validate(new_course)
 
