@@ -4,7 +4,7 @@ from src.lms.app.api.course_api import course_router
 from fastapi.staticfiles import StaticFiles
 from src.lms.app.api.module_api import module_router
 from src.lms.app.api.module_section_api import module_section_router
-from src.lms.app.api.option_api import option_router
+from src.lms.app.api.question_option_api import option_router
 from src.lms.app.api.test_api import test_router
 from src.lms.app.api.question_api import question_route
 from src.lms.app.core.utils import get_static_path

@@ -9,7 +9,7 @@ class EducationalLevel(Enum):
     MASTERS="Магистратура"
 
 class QuestionType(Enum):
-    SINGLE="single",
+    SINGLE="single"
     MULTIPLE="multiple"
     MATCHING="matching"
 

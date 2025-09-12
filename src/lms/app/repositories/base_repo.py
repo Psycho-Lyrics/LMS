@@ -29,7 +29,6 @@ class BaseRepo:
 
         return new_instance
 
-
     async def get_all(self, relationships: List[str] = None):
         query = select(self.model)
 
@@ -63,6 +62,17 @@ class BaseRepo:
 
         return record
 
+    async def update(self, instance, data):
+        for key, value in data.items():
+            setattr(instance, key, value)
+
+        try:
+            await self.session.commit()
+        except SQLAlchemyError as e:
+            await self.session.rollback()
+            raise e
+
+        return instance
 
     async def delete_by_id(self, uuid):
         instance = await self.session.get(self.model, uuid)

@@ -4,12 +4,12 @@ from fastapi import APIRouter, Form, UploadFile, File, HTTPException
 from starlette.status import HTTP_201_CREATED, HTTP_200_OK
 
 from lms.app.core.utils import is_valid_uuid
-from lms.app.schemas.options_schema import CreateOptionSchema
+from lms.app.schemas.question_options_schema import CreateOptionSchema
 from src.lms.app.core.enums import QuestionType
 from src.lms.app.schemas.question_schema import QuestionMediaSchema
 from typing import List
 
-from src.lms.app.schemas.question_schema import CreateQuestionSchema
+from src.lms.app.schemas.question_schema import CreateQuestionSchema, CorrectAnswerSchema
 from src.lms.app.di.annotated import QuestionServiceAnnotation
 
 question_route = APIRouter(prefix="/questions", tags=["questions"])
@@ -44,3 +44,9 @@ async def add_options_to_question(question_id,
                                   question_service: QuestionServiceAnnotation,
                                   options: List[CreateOptionSchema]):
     return await question_service.add_options_to_question(question_id, options)
+
+@question_route.put("/{question_id}/correct-answer", status_code=HTTP_200_OK)
+async def add_correct_answer_to_question(question_id,
+                                         question_service: QuestionServiceAnnotation,
+                                         correct_answer: CorrectAnswerSchema):
+    return await question_service.add_correct_answer(question_id, correct_answer)

@@ -1,4 +1,4 @@
-from lms.app.repositories.option_repo import OptionRepo
+from lms.app.repositories.question_option_repo import OptionRepo
 from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 from lms.app.repositories.test_repo import TestRepo
 from lms.app.services.question_service import QuestionService
@@ -10,7 +10,7 @@ from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
-from src.lms.app.services.option_service import OptionService
+from src.lms.app.services.question_option_service import OptionService
 
 from fastapi import Depends
 

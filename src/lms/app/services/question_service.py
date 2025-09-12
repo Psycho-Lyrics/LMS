@@ -1,9 +1,9 @@
 from typing import List
 
-from lms.app.repositories.option_repo import OptionRepo
+from lms.app.repositories.question_option_repo import OptionRepo
 from lms.app.repositories.test_repo import TestRepo
-from lms.app.schemas.options_schema import CreateOptionSchema
-from lms.app.schemas.question_schema import CreateQuestionSchema
+from lms.app.schemas.question_options_schema import CreateOptionSchema
+from lms.app.schemas.question_schema import CreateQuestionSchema, CorrectAnswerSchema
 from src.lms.app.repositories.question_repo import QuestionRepo
 from src.lms.app.core.utils import get_static_path, is_valid_uuid
 import aiofiles
@@ -60,3 +60,20 @@ class QuestionService:
             raise HTTPException(400, error_message)
 
         return {"message": "Варианты ответов успешно добавлены"}
+
+    async def add_correct_answer(self, question_id, correct_answer: CorrectAnswerSchema):
+        if not is_valid_uuid(question_id):
+            raise HTTPException(400, "Неверный формат uuid")
+
+        question = await self.question_repo.get_by_id(question_id)
+
+        if not question:
+            raise HTTPException(404, "Вопрос не найден по указанному uuid")
+
+        if correct_answer.answer_data.type != question.question_type.value:
+            raise HTTPException(400, "Тип правильных ответов не совпадает с типом вопроса")
+
+        await self.question_repo.update(question, correct_answer.model_dump())
+
+        return {"message": "Правильный ответы на вопрос добавлены успешно"}
+

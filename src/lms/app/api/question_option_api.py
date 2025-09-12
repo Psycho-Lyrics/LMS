@@ -1,6 +1,6 @@
 from fastapi import APIRouter, status, HTTPException
 
-from src.lms.app.schemas.options_schema import CreateOptionSchema
+from src.lms.app.schemas.question_options_schema import CreateOptionSchema
 from src.lms.app.di.annotated import OptionServiceAnnotation
 from src.lms.app.core.utils import is_valid_uuid
 

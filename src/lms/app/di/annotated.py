@@ -10,7 +10,7 @@ from src.lms.app.di.dependencies import (
 from src.lms.app.services.course_service import CourseService
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
-from src.lms.app.services.option_service import OptionService
+from src.lms.app.services.question_option_service import OptionService
 
 AsyncLocalSession = Annotated[Session, Depends(get_db)]
 
