@@ -17,7 +17,6 @@ class CourseSchema(BaseModel):
     id: UUID
     name: str
     description: str
-    image_path: str | None
 
     model_config = ConfigDict(from_attributes=True)
 
