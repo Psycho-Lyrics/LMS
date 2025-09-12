@@ -7,7 +7,7 @@ module_router = APIRouter(
     prefix="/modules"
 )
 
-@module_router.post("/{course_id}", status_code=status.HTTP_200_OK)
+@module_router.post("/{course_id}", status_code=status.HTTP_201_CREATED)
 async def add_module(
         course_id,
         module_data: CreateModuleSchema,

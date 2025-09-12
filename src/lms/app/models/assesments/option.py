@@ -18,7 +18,7 @@ class Option(Base):
 
     # Это поле, которое служит постоянным идентификатором для ответа
     # Мы будем использовать его в JSONB-поле answer_data для ссылок
-    option_code: Mapped[str] = mapped_column(String(255), nullable=False)
+    option_code: Mapped[str] = mapped_column(String(255), nullable=False,  unique=False)
 
     question_id: Mapped[UUID] = mapped_column(ForeignKey('question.id'))
     question: Mapped["Question"] = relationship(back_populates="options")

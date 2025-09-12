@@ -1,26 +1,21 @@
 from fastapi import FastAPI
 from starlette.middleware.cors import CORSMiddleware
 from src.lms.app.api.course_api import course_router
-
+from fastapi.staticfiles import StaticFiles
 from src.lms.app.api.module_api import module_router
 from src.lms.app.api.module_section_api import module_section_router
-
+from src.lms.app.api.option_api import option_router
 from src.lms.app.api.test_api import test_router
+from src.lms.app.api.question_api import question_route
+from src.lms.app.core.utils import get_static_path
 
 
-app_v1 = FastAPI(
+fastapi_app = FastAPI(
     title="API v1",
     description="The first version of the LMS API",
     docs_url="/docs",
     redoc_url="/redoc"
 )
-
-app_v1.include_router(course_router)
-app_v1.include_router(module_router)
-app_v1.include_router(module_section_router)
-app_v1.include_router(test_router)
-
-fastapi_app = FastAPI()
 
 origins = [
     "http://localhost:8080",
@@ -37,5 +32,11 @@ fastapi_app.add_middleware(
     expose_headers=["*"]
 )
 
-fastapi_app.mount("/api/v1", app_v1)
+fastapi_app.mount("/static", StaticFiles(directory=get_static_path()), name="static")
 
+fastapi_app.include_router(option_router, prefix="/api/v1")
+fastapi_app.include_router(course_router, prefix="/api/v1")
+fastapi_app.include_router(module_router, prefix="/api/v1")
+fastapi_app.include_router(module_section_router, prefix="/api/v1")
+fastapi_app.include_router(test_router, prefix="/api/v1")
+fastapi_app.include_router(question_route, prefix="/api/v1")
