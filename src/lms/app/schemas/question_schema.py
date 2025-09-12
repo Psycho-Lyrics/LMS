@@ -23,6 +23,10 @@ class CreateQuestionSchema(BaseModel):
 class BaseCorrectAnswer(BaseModel):
     type: str
 
+class MatchingAnswer(BaseModel):
+    left_option: str
+    right_option: str
+
 class SingleCorrectAnswer(BaseCorrectAnswer):
     type: Literal["single"] = QuestionType.SINGLE
     correct_answer: str
@@ -33,10 +37,24 @@ class MultipleCorrectAnswer(BaseCorrectAnswer):
 
 # Этот класс в котором представляются правильные ответы для вопросов, которые нужно расположить в правильном порядке
 class OrderCorrectAnswer(BaseCorrectAnswer):
-    type: Literal["order"] = QuestionType.MATCHING
+    type: Literal["order"] = QuestionType.ORDER
     correct_answer: List[str] # Порядок важен
 
-CorrectAnswerModel = Union[SingleCorrectAnswer, MultipleCorrectAnswer, OrderCorrectAnswer]
+class MatchingCorrectAnswer(BaseCorrectAnswer):
+    type: Literal["matching"] = QuestionType.MATCHING
+    correct_answer: List[MatchingAnswer]
+
+class OpenCorrectAnswer(BaseCorrectAnswer):
+    type: Literal["open"] = QuestionType.OPEN
+    correct_answer: str
+
+CorrectAnswerModel = Union[
+    SingleCorrectAnswer,
+    MultipleCorrectAnswer,
+    OrderCorrectAnswer,
+    MatchingCorrectAnswer,
+    OpenCorrectAnswer
+]
 
 class CorrectAnswerSchema(BaseModel):
     answer_data: CorrectAnswerModel
