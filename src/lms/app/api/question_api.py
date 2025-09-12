@@ -3,8 +3,8 @@ import json
 from fastapi import APIRouter, Form, UploadFile, File, HTTPException
 from starlette.status import HTTP_201_CREATED, HTTP_200_OK
 
-from lms.app.core.utils import is_valid_uuid
-from lms.app.schemas.options_schema import CreateOptionSchema
+from src.lms.app.core.utils import is_valid_uuid
+from src.lms.app.schemas.options_schema import CreateOptionSchema
 from src.lms.app.core.enums import QuestionType
 from src.lms.app.schemas.question_schema import QuestionMediaSchema
 from typing import List
