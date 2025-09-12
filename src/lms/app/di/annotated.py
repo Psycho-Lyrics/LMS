@@ -1,7 +1,10 @@
 from typing import Annotated
 from fastapi import Depends
 from sqlalchemy.orm import Session
+
+from lms.app.di.dependencies import get_student_group_service
 from lms.app.services.question_service import QuestionService
+from lms.app.services.student_group_service import StudentGroupService
 from lms.app.services.test_service import TestService
 from src.lms.app.di.dependencies import (
     get_db, get_course_service, get_module_service, get_module_section_service,
@@ -21,3 +24,4 @@ ModuleSectionServiceAnnotation = Annotated[ModuleSectionService, Depends(get_mod
 TestServiceAnnotation = Annotated[TestService, Depends(get_test_service)]
 QuestionServiceAnnotation = Annotated[QuestionService, Depends(get_question_service)]
 OptionServiceAnnotation = Annotated[OptionService, Depends(get_option_service)]
+StudentGroupServiceAnnotation = Annotated[StudentGroupService, Depends(get_student_group_service)]
