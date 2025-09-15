@@ -19,3 +19,7 @@ class QuestionMediaType(Enum):
     VIDEO = "video"
     PHOTO = "photo"
     FORMULA = "formula"
+
+class CourseStatus(Enum):
+    IN_PROGRESS = "В разработке"
+    PUBLISHED = "Опубликован"
