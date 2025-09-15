@@ -8,7 +8,7 @@ class InputCreateCourseSchema(BaseModel):
     name: str
     description: str
     image_path: str
-    teacher_profile_id: str
+    teacher_profile_id: UUID
 
     model_config = ConfigDict(from_attributes=True)
 
