@@ -1,5 +1,5 @@
 import asyncio
-
+import alembic_postgresql_enum
 from logging.config import fileConfig
 
 from sqlalchemy import pool, create_engine
