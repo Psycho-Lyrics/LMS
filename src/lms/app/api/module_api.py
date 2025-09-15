@@ -1,5 +1,5 @@
 from fastapi import APIRouter, status
-from src.lms.app.schemas.module_schema import CreateModuleSchema
+from src.lms.app.schemas.module_schema import CreateModuleSchema, ModuleSchemaWithoutNesting
 from src.lms.app.di.annotated import ModuleServiceAnnotation
 
 
@@ -7,7 +7,7 @@ module_router = APIRouter(
     prefix="/modules"
 )
 
-@module_router.post("/{course_id}", status_code=status.HTTP_201_CREATED)
+@module_router.post("/{course_id}", response_model=ModuleSchemaWithoutNesting, status_code=status.HTTP_201_CREATED)
 async def add_module(
         course_id,
         module_data: CreateModuleSchema,
