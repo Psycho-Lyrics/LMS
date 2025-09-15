@@ -51,7 +51,6 @@ async def delete_course(
         course_id: str,
 ):
     await course_service.delete_course(course_id)
-    return {"message": "success"}
 
 
 @course_router.get("/image/{course_id}", status_code=status.HTTP_200_OK)

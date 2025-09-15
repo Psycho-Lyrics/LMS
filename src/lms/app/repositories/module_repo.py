@@ -20,6 +20,6 @@ class ModuleRepo(BaseRepo):
             await self.session.rollback()
             raise e
 
-        return course
+        return module
 
 
