@@ -44,9 +44,6 @@ class QuestionService:
         return {"message": "Вопрос успешно добавлен"}
 
     async def add_options_to_question(self, question_id, options: List[CreateOptionSchema]):
-        if not is_valid_uuid(question_id):
-            raise HTTPException(400, "Неверный формат uuid")
-
         question = await self.question_repo.get_by_id(question_id)
 
         if not question:
