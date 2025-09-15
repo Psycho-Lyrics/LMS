@@ -9,7 +9,8 @@ from src.lms.app.di.annotated import ModuleSectionServiceAnnotation
 
 
 module_section_router = APIRouter(
-    prefix="/sections"
+    prefix="/sections",
+    tags=["module sections"]
 )
 
 @module_section_router.post("/modules/{module_id}", response_model=SectionSchema, status_code=status.HTTP_200_OK)
