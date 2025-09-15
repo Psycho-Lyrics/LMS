@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from src.lms.app.schemas.section_schema import CreateSectionSchema
+from src.lms.app.schemas.section_schema import CreateSectionSchema, SectionSchema
 from src.lms.app.di.annotated import ModuleSectionServiceAnnotation
 
 
@@ -13,7 +13,7 @@ module_section_router = APIRouter(
     tags=["module sections"]
 )
 
-@module_section_router.post("/modules/{module_id}", status_code=status.HTTP_200_OK)
+@module_section_router.post("/modules/{module_id}", response_model=SectionSchema, status_code=status.HTTP_200_OK)
 async def add_module_section(
         module_id: UUID,
         module_data: CreateSectionSchema,

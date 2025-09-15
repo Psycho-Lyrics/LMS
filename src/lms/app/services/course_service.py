@@ -31,7 +31,7 @@ class CourseService:
     """Удаление курса по его uuid"""
 
     async def delete_course(self, uuid: str):
-        if not self.course_repo.get_by_id(uuid):
+        if not await self.course_repo.get_by_id(uuid):
             raise HTTPException(404, "Курса с указанным UUID не существует")
 
         return await self.course_repo.delete_by_id(uuid)
