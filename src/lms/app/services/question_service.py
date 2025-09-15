@@ -1,11 +1,11 @@
 from typing import List
 
-from lms.app.repositories.option_repo import OptionRepo
-from lms.app.repositories.test_repo import TestRepo
-from lms.app.schemas.options_schema import CreateOptionSchema
-from lms.app.schemas.question_schema import CreateQuestionSchema
+from src.lms.app.repositories.option_repo import OptionRepo
+from src.lms.app.repositories.test_repo import TestRepo
+from src.lms.app.schemas.options_schema import CreateOptionSchema
+from src.lms.app.schemas.question_schema import CreateQuestionSchema
 from src.lms.app.repositories.question_repo import QuestionRepo
-from src.lms.app.core.utils import get_static_path, is_valid_uuid
+from src.lms.app.core.utils import get_static_path
 import aiofiles
 from fastapi import File, HTTPException
 
@@ -44,9 +44,6 @@ class QuestionService:
         return {"message": "Вопрос успешно добавлен"}
 
     async def add_options_to_question(self, question_id, options: List[CreateOptionSchema]):
-        if not is_valid_uuid(question_id):
-            raise HTTPException(400, "Неверный формат uuid")
-
         question = await self.question_repo.get_by_id(question_id)
 
         if not question:

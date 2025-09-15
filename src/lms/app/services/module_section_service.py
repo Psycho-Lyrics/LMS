@@ -1,6 +1,5 @@
 from fastapi import HTTPException
 
-from src.lms.app.core.utils import is_valid_uuid
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
 from src.lms.app.schemas.section_schema import CreateSectionSchema
@@ -12,11 +11,8 @@ class ModuleSectionService:
 
     async def add_new_module_section(self,
             module_id,
-            create_module_section_schema: CreateSectionSchema):
-
-        if not is_valid_uuid(module_id):
-            raise HTTPException(status_code=400, detail="Предоставлен неверный uuid формат")
-
+            create_module_section_schema: CreateSectionSchema
+    ):
         module = await self.module_repo.get_by_id(module_id)
 
         if not module:

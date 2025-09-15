@@ -1,8 +1,8 @@
 from fastapi import HTTPException
 
-from lms.app.repositories.option_repo import OptionRepo
-from lms.app.repositories.question_repo import QuestionRepo
-from lms.app.schemas.options_schema import CreateOptionSchema
+from src.lms.app.repositories.option_repo import OptionRepo
+from src.lms.app.repositories.question_repo import QuestionRepo
+from src.lms.app.schemas.options_schema import CreateOptionSchema
 
 
 class OptionService:

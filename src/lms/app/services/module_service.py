@@ -1,8 +1,8 @@
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
-from ..schemas.module_schema import InputCreateModuleSchema, OutputCreateModuleSchema
+from src.lms.app.schemas.module_schema import InputCreateModuleSchema, OutputCreateModuleSchema
+
 from fastapi import HTTPException
-from src.lms.app.core.utils import is_valid_uuid
 
 class ModuleService:
     def __init__(self,
@@ -11,13 +11,11 @@ class ModuleService:
         self.module_repo = module_repo
         self.course_repo = course_repo
 
-    async def add_new_module(self,
-                             course_id,
-                             create_course_schema: InputCreateModuleSchema):
-
-        if not is_valid_uuid(course_id):
-            raise HTTPException(status_code=400, detail="Предоставлен неверный uuid формат")
-
+    async def add_new_module(
+            self,
+            course_id,
+            create_course_schema: InputCreateModuleSchema
+    ):
         course = await self.course_repo.get_by_id(course_id)
 
         if not course:
