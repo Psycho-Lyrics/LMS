@@ -2,7 +2,7 @@ import os
 import logging
 import uuid
 import aiofiles
-
+import aiofiles.os
 from pathlib import Path
 
 from fastapi import UploadFile
@@ -43,6 +43,11 @@ async def save_file(file: UploadFile, file_path: str):
 
     return file_path
 
+async def delete_file(file_path: str):
+    try:
+        await aiofiles.os.remove(file_path)
+    except FileNotFoundError:
+        logger.error(f"Файл {file_path} не найден")
 
 def is_valid_uuid(val):
     try:

@@ -9,7 +9,8 @@ from src.lms.app.di.annotated import ModuleServiceAnnotation
 
 
 module_router = APIRouter(
-    prefix="/modules"
+    prefix="/modules",
+    tags=["modules"]
 )
 
 @module_router.post("/{course_id}", response_model=OutputCreateModuleSchema ,status_code=status.HTTP_201_CREATED)

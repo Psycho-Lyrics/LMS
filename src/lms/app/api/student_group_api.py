@@ -5,7 +5,7 @@ from src.lms.app.schemas.student_group_schema import CreateStudentGroupSchema, S
 from src.lms.app.schemas.student_profile_shcema import StudentProfileSchema, AddStudentSchema
 from typing import List
 
-student_group_router = APIRouter(prefix="/student-group", tags=["student_group"])
+student_group_router = APIRouter(prefix="/student-group", tags=["student groups"])
 
 @student_group_router.post("/", response_model=StudentGroupSchema, status_code=HTTP_201_CREATED)
 async def create_student_group(student_group_service: StudentGroupServiceAnnotation,

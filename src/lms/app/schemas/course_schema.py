@@ -1,3 +1,4 @@
+from fastapi import UploadFile
 from pydantic import BaseModel, ConfigDict
 from typing import List
 from src.lms.app.schemas.module_schema import ModuleSchema
@@ -28,4 +29,10 @@ class CourseSchemaById(BaseModel):
     modules: List[ModuleSchema]
 
     model_config = ConfigDict(from_attributes=True)
+
+class UpdateCourseSchema(BaseModel):
+    name: str | None
+    description: str | None
+    image: UploadFile | None
+    image_path: str | None
 
