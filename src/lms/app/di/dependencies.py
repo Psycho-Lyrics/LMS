@@ -1,25 +1,26 @@
-from lms.app.repositories.option_repo import OptionRepo
+from lms.app.repositories.question_option_repo import OptionRepo
+from lms.app.repositories.student_group_repo import StudentGroupRepo
 from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 from lms.app.repositories.test_repo import TestRepo
-from lms.app.services.question_service import QuestionService
-from lms.app.services.test_service import TestService
-import logging
-
+from src.lms.app.repositories.course_repo import CourseRepo
+from src.lms.app.repositories.question_repo import QuestionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
+from src.lms.app.repositories.student_profile_repo import StudentProfileRepo
 
+from lms.app.services.question_service import QuestionService
+from lms.app.services.student_group_service import StudentGroupService
+from lms.app.services.test_service import TestService
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
-from src.lms.app.services.option_service import OptionService
+from src.lms.app.services.question_option_service import OptionService
 
+import logging
 from fastapi import Depends
-
 from sqlalchemy.ext.asyncio import AsyncSession
-
 from src.lms.app.db.settings import AsyncSessionLocal
-from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.services.course_service import CourseService
-from src.lms.app.repositories.question_repo import QuestionRepo
+
 
 logger = logging.getLogger("lms")
 
@@ -54,6 +55,12 @@ def get_question_repo(session: AsyncSession = Depends(get_db)) -> QuestionRepo:
 def get_option_repo(session: AsyncSession = Depends(get_db)) -> OptionRepo:
     return OptionRepo(session)
 
+def get_student_repo(session: AsyncSession = Depends(get_db)) -> StudentGroupRepo:
+    return StudentGroupRepo(session)
+
+def get_student_profile_repo(session: AsyncSession = Depends(get_db)) -> StudentProfileRepo:
+    return StudentProfileRepo(session)
+
 
 # --- Depends для сервисов ---
 
@@ -79,3 +86,7 @@ def get_question_service(question_repo: QuestionRepo = Depends(get_question_repo
 
 def get_option_service(option_repo: OptionRepo = Depends(get_option_repo), question_repo: QuestionRepo = Depends(get_question_repo)) -> OptionService:
     return OptionService(option_repo, question_repo)
+
+def get_student_group_service(student_repo: StudentGroupRepo = Depends(get_student_repo),
+                              student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> StudentGroupService:
+    return StudentGroupService(student_repo, student_profile_repo)

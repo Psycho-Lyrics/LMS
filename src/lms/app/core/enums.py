@@ -5,15 +5,21 @@ class ModuleSectionType(Enum):
     LECTURE = 'lecture'
 
 class EducationalLevel(Enum):
-    BACHELOR="Бакалавр"
-    MASTERS="Магистратура"
+    BACHELOR = "Бакалавр"
+    MASTERS = "Магистратура"
 
 class QuestionType(Enum):
-    SINGLE="single",
-    MULTIPLE="multiple"
-    MATCHING="matching"
+    SINGLE = "single"
+    MULTIPLE = "multiple"
+    MATCHING = "matching"
+    ORDER = "order"
+    OPEN = "open"
 
 class QuestionMediaType(Enum):
-    VIDEO="video"
-    PHOTO="photo"
-    FORMULA="formula"
+    VIDEO = "video"
+    PHOTO = "photo"
+    FORMULA = "formula"
+
+class CourseStatus(Enum):
+    IN_PROGRESS = "В разработке"
+    PUBLISHED = "Опубликован"

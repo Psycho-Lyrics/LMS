@@ -4,7 +4,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from src.lms.app.schemas.options_schema import CreateOptionSchema
+from src.lms.app.schemas.question_options_schema import CreateOptionSchema
 from src.lms.app.di.annotated import OptionServiceAnnotation
 
 
