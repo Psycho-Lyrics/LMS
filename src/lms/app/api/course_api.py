@@ -1,5 +1,7 @@
 import logging
 
+from uuid import UUID
+
 from pathlib import Path
 
 from typing import List
@@ -25,7 +27,7 @@ async def create_course(
 
         name: str = Form(...),
         description: str = Form(...),
-        teacher_profile_id: str = Form(...),
+        teacher_profile_id: UUID = Form(...),
 
         image: UploadFile = File(...)
 ):
@@ -45,10 +47,18 @@ async def create_course(
     return course
 
 
+@course_router.delete("/delete/{course_id}")
+async def delete_course(
+        course_service: CourseServiceAnnotation,
+        course_id: UUID,
+):
+    await course_service.delete_course(course_id)
+
+
 @course_router.get("/image/{course_id}", status_code=status.HTTP_200_OK)
 async def get_image(
         course_service: CourseServiceAnnotation,
-        course_id: str,
+        course_id: UUID,
 ):
     course_image_path = await course_service.get_image(course_id)
     filename = Path(course_image_path).name
