@@ -14,6 +14,7 @@ from lms.app.services.test_service import TestService
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
 from src.lms.app.services.question_option_service import OptionService
+from src.lms.app.services.student_profile_service import StudentProfileService
 
 import logging
 from fastapi import Depends
@@ -92,3 +93,6 @@ def get_option_service(option_repo: OptionRepo = Depends(get_option_repo), quest
 def get_student_group_service(student_repo: StudentGroupRepo = Depends(get_student_repo),
                               student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> StudentGroupService:
     return StudentGroupService(student_repo, student_profile_repo)
+
+def get_student_profile_service(student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> StudentProfileService:
+    return StudentProfileService(student_profile_repo)

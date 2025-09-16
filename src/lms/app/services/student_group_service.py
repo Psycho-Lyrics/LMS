@@ -3,7 +3,7 @@ from fastapi import HTTPException
 from lms.app.repositories.student_profile_repo import StudentProfileRepo
 from lms.app.schemas.student_group_schema import CreateStudentGroupSchema, StudentGroupSchema
 from src.lms.app.repositories.student_group_repo import StudentGroupRepo
-from src.lms.app.schemas.student_profile_shcema import AddStudentSchema
+from src.lms.app.schemas.student_profile_schema import AddStudentSchema
 from src.lms.app.core.utils import is_valid_uuid
 from typing import List
 
