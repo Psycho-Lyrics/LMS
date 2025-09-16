@@ -1,4 +1,5 @@
 import uuid
+from typing import List
 
 from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.testing.schema import mapped_column
@@ -18,7 +19,8 @@ class ModuleSection(Base):
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     type: Mapped[ModuleSectionType] = mapped_column(nullable=False)
-    content: Mapped[dict] = mapped_column(JSONB, nullable=True)
+
+    module_section_blocks: Mapped[List["ModuleSectionBlock"]] = relationship(back_populates='module_section', cascade="all, delete-orphan")
 
     module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id'))
     modules: Mapped['Module'] = relationship(back_populates='module_sections')

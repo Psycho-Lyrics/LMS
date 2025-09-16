@@ -24,3 +24,15 @@ class QuestionMediaType(Enum):
 class CourseStatus(Enum):
     IN_PROGRESS = "В разработке"
     PUBLISHED = "Опубликован"
+
+class BlockType(Enum):
+    TEXT = "text"
+    VIDEO = "video"
+    IMAGE = "image"
+    FILE = "file"
+    CODE = "code"
+    CALLOUT = "callout"
+    BUTTON = "button"
+    TABLE = "table"
+    FORMULA = "formula"
+    VIDEO_LINK = "video_link"
