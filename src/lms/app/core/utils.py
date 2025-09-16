@@ -3,6 +3,8 @@ import logging
 import uuid
 import aiofiles
 
+from typing import List
+
 from pathlib import Path
 
 from fastapi import UploadFile
@@ -25,23 +27,36 @@ def get_static_path():
     return get_root_path() / "src" / "lms" / "static"
 
 
-def make_static_dirs():
+def init_make_static_dirs():
     logger.debug(f"Создание каталогов статики..")
 
     # --- Маршруты ---
     course_images_path = get_static_path() / "courses" / "images"
+    modules_path = get_static_path() / "modules"
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
+    os.makedirs(modules_path, exist_ok=True)
 
 
-async def save_file(file: UploadFile, file_path: str):
-    # --- Запись файла в файловую структуру ОС ---
-    content = await file.read()
-    async with aiofiles.open(file_path, "wb") as f:
-        await f.write(content)
+async def custom_make_static_dir(path):
+    os.makedirs(path, exist_ok=True)
 
-    return file_path
+
+async def save_file(files: list, path: Path):
+    results_path = list()
+    path = Path(path)
+
+    # --- Производит запись файла/файлов---
+    for file in files:
+        content = await file.read()
+        file_path = path / file.filename
+
+        async with aiofiles.open(str(file_path), "wb") as f:
+            await f.write(content)
+            results_path.append(file_path)
+
+    return results_path
 
 
 def is_valid_uuid(val):
@@ -50,3 +65,4 @@ def is_valid_uuid(val):
         return True
     except ValueError:
         return False
+
