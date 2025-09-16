@@ -1,5 +1,8 @@
 from fastapi import FastAPI
+from starlette import status
 from starlette.middleware.cors import CORSMiddleware
+from starlette.requests import Request
+from starlette.responses import JSONResponse
 
 from lms.app.api.student_profile_api import student_profile_router
 from src.lms.app.api.course_api import course_router
@@ -19,6 +22,13 @@ fastapi_app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+@fastapi_app.exception_handler(Exception)
+async def universal_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+        content={"detail": f"Внутренняя ошибка сервера: {exc}"}
+    )
 
 origins = [
     "http://localhost:8080",
