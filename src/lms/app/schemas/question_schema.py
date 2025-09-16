@@ -2,22 +2,15 @@ from typing import Literal, List, Union
 
 from pydantic import BaseModel, Field, ConfigDict
 from src.lms.app.core.enums import QuestionType, QuestionMediaType
+from src.lms.app.schemas.question_options_schema import CreateOptionSchema
 from uuid import UUID
+
+
+
 
 class QuestionMediaSchema(BaseModel):
     type: QuestionMediaType
     info: str
-    model_config = ConfigDict(from_attributes=True, extra='ignore')
-
-class CreateQuestionSchema(BaseModel):
-    title: str = Field(max_length=255)
-    question_type: QuestionType
-    media:  QuestionMediaSchema
-    media_url: str | None
-    formula: str | None
-    score: int
-    test_id: UUID
-
     model_config = ConfigDict(from_attributes=True, extra='ignore')
 
 class BaseCorrectAnswer(BaseModel):
@@ -59,4 +52,26 @@ CorrectAnswerModel = Union[
 class CorrectAnswerSchema(BaseModel):
     answer_data: CorrectAnswerModel
 
+class CreateQuestionSchema(BaseModel):
+    title: str = Field(max_length=255)
+    question_type: QuestionType
+    media:  QuestionMediaSchema
+    media_url: str | None
+    formula: str | None
+    score: int
+    question_options: List[CreateOptionSchema]
+    answer_data: CorrectAnswerSchema
+
+    test_id: UUID
+
+    model_config = ConfigDict(from_attributes=True, extra='ignore')
+
+class QuestionSchema(BaseModel):
+    title: str = Field(max_length=255)
+    question_type: QuestionType
+    media_url: str | None
+    formula: str | None
+    score: int
+
+    model_config = ConfigDict(from_attributes=True, extra='ignore')
 
