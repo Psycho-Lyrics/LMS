@@ -2,6 +2,7 @@ from typing import List
 
 from fastapi import HTTPException
 
+from lms.app.core.enums import BlockType
 from src.lms.app.repositories.module_section_block_repo import ModuleSectionBlockRepo
 from src.lms.app.schemas.test_schema import CreateTestSchema
 from src.lms.app.services.test_service import TestService
@@ -49,17 +50,38 @@ class ModuleSectionService:
         # Если максимальный порядок равен Null значит это первое добавление блоков к текущей модуль секции
         current_order = max_order if max_order else 0
 
+        section_content_block = []
+
         for content in content_data:
             current_order += 1
             module_section_block_data = content.model_dump()
 
-            module_section_block_data['type'] = module_section_block_data['type'].value.upper()
+            block_type = module_section_block_data['type'].value.upper()
 
-            await self.module_section_block_repo.add_block_to_module_section(current_order, module_section_id, module_section_block_data)
+            block = await self.module_section_block_repo.add_block_to_module_section(current_order, module_section_id, module_section_block_data["content"], block_type)
 
-        return {"message": "Блоки были успешно добавлены"}
+            section_content_block.append(block)
+
+        for block in section_content_block:
+            block.type = block.type.lower()
 
 
+        return section_content_block
+
+
+    async def get_module_section_content(self, module_section_id):
+        module_section = await self.module_section_repo.get_by_id(module_section_id)
+
+        if not module_section:
+            raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
+
+        content_block = await self.module_section_block_repo.get_blocks_module_section(module_section_id)
+
+        for block in content_block:
+            if isinstance(block.type, BlockType):
+                block.type = block.type.value
+
+        return content_block
 
     async def delete_module_section(self, module_section_id):
         await self.module_section_repo.delete_by_id(module_section_id)

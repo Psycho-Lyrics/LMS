@@ -18,3 +18,5 @@ class SectionSchema(BaseModel):
 class ModuleSectionContentData(BaseModel):
     type: BlockType
     content: dict
+
+    model_config = ConfigDict(from_attributes=True)
