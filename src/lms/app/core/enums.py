@@ -24,11 +24,13 @@ class CourseStatus(Enum):
     IN_PROGRESS = "В разработке"
     PUBLISHED = "Опубликован"
 
-class ModelSectionContentType(Enum):
-    TEXT = "text"
-    CODE = "code"
-    IMAGE = "image"
-    VIDEO = "video"
-    FILES = "files"
-    TABLE = "table"
-    AUDIO = "audio"
+
+# class ModelSectionContentType(Enum):
+#     TEXT = "text"
+#     CODE = "code"
+#     IMAGE = "image"
+#     VIDEO = "video"
+#     FILES = "files"
+#     TABLE = "table"
+#     AUDIO = "audio"
+#     HINT = "hint"
