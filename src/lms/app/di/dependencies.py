@@ -1,21 +1,22 @@
-from lms.app.repositories.module_section_block_repo import ModuleSectionBlockRepo
-from lms.app.repositories.question_option_repo import OptionRepo
-from lms.app.repositories.student_group_repo import StudentGroupRepo
-from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
-from lms.app.repositories.test_repo import TestRepo
+from src.lms.app.repositories.module_section_block_repo import ModuleSectionBlockRepo
+from src.lms.app.repositories.question_option_repo import OptionRepo
+from src.lms.app.repositories.student_group_repo import StudentGroupRepo
+from src.lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
+from src.lms.app.repositories.test_repo import TestRepo
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.question_repo import QuestionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.student_profile_repo import StudentProfileRepo
 
-from lms.app.services.question_service import QuestionService
-from lms.app.services.student_group_service import StudentGroupService
-from lms.app.services.test_service import TestService
+from src.lms.app.services.question_service import QuestionService
+from src.lms.app.services.student_group_service import StudentGroupService
+from src.lms.app.services.test_service import TestService
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
 from src.lms.app.services.question_option_service import OptionService
 from src.lms.app.services.student_profile_service import StudentProfileService
+from src.lms.app.services.teacher_profile_service import TeacherProfileService
 
 import logging
 from fastapi import Depends
@@ -102,3 +103,8 @@ def get_student_group_service(student_repo: StudentGroupRepo = Depends(get_stude
 
 def get_student_profile_service(student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> StudentProfileService:
     return StudentProfileService(student_profile_repo)
+
+
+# --- Сервисы профиля учителей ---
+def get_teacher_profile_service(teacher_profile_repo: TeacherProfileRepo = Depends(get_teacher_profile_repo)) -> TeacherProfileService:
+    return TeacherProfileService(teacher_profile_repo)
