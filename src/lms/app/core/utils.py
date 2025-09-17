@@ -43,7 +43,7 @@ async def custom_make_static_dir(path):
     os.makedirs(path, exist_ok=True)
 
 
-async def save_file(files: list, path: Path):
+async def save_file(files: list, path: str) -> List[str]:
     results_path = list()
     path = Path(path)
 
@@ -54,7 +54,7 @@ async def save_file(files: list, path: Path):
 
         async with aiofiles.open(str(file_path), "wb") as f:
             await f.write(content)
-            results_path.append(file_path)
+            results_path.append(str(file_path))
 
     return results_path
 

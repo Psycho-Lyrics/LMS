@@ -1,6 +1,7 @@
 import logging
 
-from fastapi import HTTPException, UploadFile
+from fastapi import HTTPException
+from starlette.datastructures import UploadFile
 
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
@@ -34,7 +35,7 @@ class ModuleSectionService:
         # --- Проверка существования занятия ---
         module_section = await self.module_section_repo.get_by_id(module_section_id)
         if not module_section:
-            raise HTTPException(status_code=404, detail=f"Занятия с модулем: {module_section_id} не существует.")
+            raise HTTPException(status_code=404, detail=f"Занятия с ID: {module_section_id} не существует.")
 
         # --- Создание директории для родительского модуля ---
         module_static_path = get_static_path() / "modules" / str(module_section.module_id)
@@ -47,14 +48,14 @@ class ModuleSectionService:
         # --- ---
         insert_data = list()
         for index, item in enumerate(section_data):
-            insert_data.append(list(item))
+            dict_item = {item[0]: item[1]}
+            insert_data.append(dict_item)
 
             if isinstance(item[1], UploadFile):
                 file_path = await save_file(files=[ item[1] ], path=module_section_static_path)
-                insert_data[index][1] = file_path
+                insert_data[index][item[0]] = file_path
                 continue
-
-        print(insert_data)
+        await self.module_section_repo.update_content_module_section(module_section_id, insert_data)
 
         return None
 
