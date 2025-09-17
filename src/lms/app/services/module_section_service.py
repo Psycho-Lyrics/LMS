@@ -1,63 +1,69 @@
-import logging
+from typing import List
 
 from fastapi import HTTPException
-from starlette.datastructures import UploadFile
 
+from src.lms.app.repositories.module_section_block_repo import ModuleSectionBlockRepo
+from src.lms.app.schemas.test_schema import CreateTestSchema
+from src.lms.app.services.test_service import TestService
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
-from src.lms.app.schemas.section_schema import CreateSectionSchema
-from src.lms.app.core.utils import get_static_path, custom_make_static_dir, save_file
-
-
-logger = logging.getLogger("lms")
+from src.lms.app.schemas.section_schema import CreateSectionSchema, ModuleSectionContentData
+from src.lms.app.core.enums import ModuleSectionType
 
 class ModuleSectionService:
-    def __init__(self, module_section_repo: ModuleSectionRepo, module_repo: ModuleRepo):
+    def __init__(self, module_section_repo: ModuleSectionRepo,
+                 module_repo: ModuleRepo,
+                 test_service: TestService,
+                 module_section_block_repo: ModuleSectionBlockRepo
+                 ):
         self.module_section_repo = module_section_repo
         self.module_repo = module_repo
+        self.test_service = test_service
+        self.module_section_block_repo = module_section_block_repo
 
     async def add_new_module_section(self,
             module_id,
             create_module_section_schema: CreateSectionSchema
     ):
         module = await self.module_repo.get_by_id(module_id)
+
         if not module:
             raise HTTPException(status_code=404, detail="Модуль не найден по указанному id")
 
-        module_static_path = get_static_path() / "modules" / str(module_id)
-        await custom_make_static_dir(module_static_path)
+        # Проверка на то, что текущий тип секции тест
+        if create_module_section_schema.type.value == ModuleSectionType.TEST.value:
+            create_test_schema = CreateTestSchema(
+                title = create_module_section_schema.title
+            )
+
+            return await self.test_service.add_test_to_module(module_id, create_test_schema)
 
         module_section = await self.module_section_repo.add_module_section(module, create_module_section_schema.model_dump())
+
         return module_section
 
+    async def add_module_section_content(self, module_section_id, content_data: List[ModuleSectionContentData]):
+        module_section = self.module_section_repo.get_by_id(module_section_id)
 
-    async def update_module_section(self, module_section_id, section_data: list):
-        # --- Проверка существования занятия ---
-        module_section = await self.module_section_repo.get_by_id(module_section_id)
         if not module_section:
-            raise HTTPException(status_code=404, detail=f"Занятия с ID: {module_section_id} не существует.")
+            raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
 
-        # --- Создание директории для родительского модуля ---
-        module_static_path = get_static_path() / "modules" / str(module_section.module_id)
-        await custom_make_static_dir(module_static_path)
+        max_order = await self.module_section_block_repo.get_max_order(module_section_id)
 
-        # --- Создание директории занятия ---
-        module_section_static_path = module_static_path / str(module_section_id)
-        await custom_make_static_dir(module_section_static_path)
+        # Если максимальный порядок равен Null значит это первое добавление блоков к текущей модуль секции
+        current_order = max_order if max_order else 0
 
-        # --- ---
-        insert_data = list()
-        for index, item in enumerate(section_data):
-            dict_item = {item[0]: item[1]}
-            insert_data.append(dict_item)
+        for content in content_data:
+            current_order += 1
+            module_section_block_data = content.model_dump()
 
-            if isinstance(item[1], UploadFile):
-                file_path = await save_file(files=[ item[1] ], path=module_section_static_path)
-                insert_data[index][item[0]] = file_path
-                continue
-        await self.module_section_repo.update_content_module_section(module_section_id, insert_data)
+            module_section_block_data['type'] = module_section_block_data['type'].value.upper()
 
-        return None
+            await self.module_section_block_repo.add_block_to_module_section(current_order, module_section_id, module_section_block_data)
+
+        return {"message": "Блоки были успешно добавлены"}
+
+
 
     async def delete_module_section(self, module_section_id):
         await self.module_section_repo.delete_by_id(module_section_id)

@@ -1,0 +1,25 @@
+from typing import List
+
+from fastapi import APIRouter
+from starlette.status import HTTP_201_CREATED
+from src.lms.app.schemas.student_profile_schema import StudentProfileSchema, AddStudentSchema
+from src.lms.app.di.annotated import StudentProfileAnnotation
+
+student_profile_router= APIRouter(
+    prefix="/student-profile",
+    tags=["Student Profiles"]
+)
+
+@student_profile_router.post("/", response_model=StudentProfileSchema, status_code=HTTP_201_CREATED)
+async def add_student_profile(
+    student_profile_service: StudentProfileAnnotation,
+    student_profile: AddStudentSchema
+):
+    return await student_profile_service.add_student_profile(student_profile)
+
+@student_profile_router.post("/all", response_model = List[StudentProfileSchema], status_code=HTTP_201_CREATED)
+async def add_student_profiles(
+        student_profile_service: StudentProfileAnnotation,
+        student_profile: List[AddStudentSchema]
+):
+    return await student_profile_service.add_student_profiles(student_profile)

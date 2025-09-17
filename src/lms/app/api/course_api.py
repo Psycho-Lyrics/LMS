@@ -9,14 +9,15 @@ from typing import List
 from fastapi import APIRouter, status, Form, File, UploadFile
 from fastapi.responses import FileResponse
 
-from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById
+from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById, UpdateCourseSchema
 from src.lms.app.di.annotated import CourseServiceAnnotation
 
 
 logger = logging.getLogger("lms")
 
 course_router = APIRouter(
-    prefix="/courses"
+    prefix="/courses",
+    tags=["courses"]
 )
 
 @course_router.post("/", response_model=CourseSchema, status_code=status.HTTP_201_CREATED)
@@ -68,3 +69,24 @@ async def get_courses(course_service: CourseServiceAnnotation):
 @course_router.get("/{course_id}", response_model=CourseSchemaById, status_code=status.HTTP_200_OK)
 async def get_course_by(course_id, course_service: CourseServiceAnnotation):
     return await course_service.get_by_id(course_id)
+
+@course_router.put("/{course_id}", response_model=CourseSchema, status_code=status.HTTP_200_OK)
+async def update_course_by_id(
+    course_service: CourseServiceAnnotation,
+    course_id: UUID,
+    name: str | None = Form(None),
+    description: str | None = Form(None),
+    image: UploadFile | None = File(None)
+):
+    course_data = UpdateCourseSchema(
+        name=name,
+        description=description,
+        image=image,
+        image_path=None
+    )
+
+    if image:
+        image_path = get_static_path() / "courses" / "images" / image.filename
+        course_data.image_path = str(image_path)
+
+    return await course_service.update_course_by_id(course_id, image, course_data)

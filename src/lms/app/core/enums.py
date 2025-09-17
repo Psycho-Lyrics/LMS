@@ -3,6 +3,7 @@ from enum import Enum
 class ModuleSectionType(Enum):
     PRACTICE = 'practice'
     LECTURE = 'lecture'
+    TEST = 'test'
 
 class EducationalLevel(Enum):
     BACHELOR = "Бакалавр"
@@ -24,13 +25,14 @@ class CourseStatus(Enum):
     IN_PROGRESS = "В разработке"
     PUBLISHED = "Опубликован"
 
-
-# class ModelSectionContentType(Enum):
-#     TEXT = "text"
-#     CODE = "code"
-#     IMAGE = "image"
-#     VIDEO = "video"
-#     FILES = "files"
-#     TABLE = "table"
-#     AUDIO = "audio"
-#     HINT = "hint"
+class BlockType(Enum):
+    TEXT = "text"
+    VIDEO = "video"
+    IMAGE = "image"
+    FILE = "file"
+    CODE = "code"
+    CALLOUT = "callout"
+    BUTTON = "button"
+    TABLE = "table"
+    FORMULA = "formula"
+    VIDEO_LINK = "video_link"

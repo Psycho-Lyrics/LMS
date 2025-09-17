@@ -1,3 +1,4 @@
+from lms.app.repositories.module_section_block_repo import ModuleSectionBlockRepo
 from lms.app.repositories.question_option_repo import OptionRepo
 from lms.app.repositories.student_group_repo import StudentGroupRepo
 from lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
@@ -14,6 +15,7 @@ from lms.app.services.test_service import TestService
 from src.lms.app.services.module_service import ModuleService
 from src.lms.app.services.module_section_service import ModuleSectionService
 from src.lms.app.services.question_option_service import OptionService
+from src.lms.app.services.student_profile_service import StudentProfileService
 
 import logging
 from fastapi import Depends
@@ -61,6 +63,9 @@ def get_student_repo(session: AsyncSession = Depends(get_db)) -> StudentGroupRep
 def get_student_profile_repo(session: AsyncSession = Depends(get_db)) -> StudentProfileRepo:
     return StudentProfileRepo(session)
 
+def get_module_section_block_repo(session: AsyncSession = Depends(get_db)) -> ModuleSectionBlockRepo:
+    return ModuleSectionBlockRepo(session)
+
 
 # --- Depends для сервисов ---
 
@@ -72,12 +77,16 @@ def get_module_service(module_repo: ModuleRepo = Depends(get_module_repo),
                        course_repo: CourseRepo = Depends(get_course_repo)) -> ModuleService:
     return ModuleService(module_repo, course_repo)
 
-def get_module_section_service(module_section_repo: ModuleSectionRepo = Depends(get_module_section_repo),
-                               module_repo: ModuleRepo = Depends(get_module_repo)) -> ModuleSectionService:
-    return ModuleSectionService(module_section_repo, module_repo)
 
 def get_test_service(test_repo: TestRepo = Depends(get_test_repo), module_repo: ModuleRepo = Depends(get_module_repo)) -> TestService:
     return TestService(test_repo, module_repo)
+
+def get_module_section_service(module_section_repo: ModuleSectionRepo = Depends(get_module_section_repo),
+                               module_repo: ModuleRepo = Depends(get_module_repo),
+                               test_service: TestService = Depends(get_test_service),
+                               module_section_block_repo: ModuleSectionBlockRepo = Depends(get_module_section_block_repo)
+                               ) -> ModuleSectionService:
+    return ModuleSectionService(module_section_repo, module_repo, test_service, module_section_block_repo)
 
 def get_question_service(question_repo: QuestionRepo = Depends(get_question_repo),
                          test_repo: TestRepo = Depends(get_test_repo),
@@ -90,3 +99,6 @@ def get_option_service(option_repo: OptionRepo = Depends(get_option_repo), quest
 def get_student_group_service(student_repo: StudentGroupRepo = Depends(get_student_repo),
                               student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> StudentGroupService:
     return StudentGroupService(student_repo, student_profile_repo)
+
+def get_student_profile_service(student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> StudentProfileService:
+    return StudentProfileService(student_profile_repo)

@@ -8,7 +8,7 @@ from src.lms.app.schemas.question_options_schema import CreateOptionSchema
 from src.lms.app.di.annotated import OptionServiceAnnotation
 
 
-option_router = APIRouter(prefix="/option", tags=["option"])
+option_router = APIRouter(prefix="/option", tags=["options"])
 
 @option_router.post("/question/{question_id}", status_code=status.HTTP_201_CREATED)
 async def add_option_to_question(

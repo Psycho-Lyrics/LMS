@@ -2,7 +2,7 @@ from fastapi import HTTPException
 
 from src.lms.app.repositories.test_repo import TestRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
-from src.lms.app.schemas.test_schema import CreateTestSchema
+from src.lms.app.schemas.test_schema import CreateTestSchema, TestSchema
 
 class TestService:
     def __init__(self, test_repo: TestRepo, module_repo: ModuleRepo):
@@ -15,6 +15,6 @@ class TestService:
         if not module:
             raise HTTPException(404, "Модуль не найден по id")
 
-        await self.test_repo.add_test(module, create_test_schema.model_dump())
+        test = await self.test_repo.add_test(module, create_test_schema.model_dump())
 
-        return {"message": "Тест успешно добавлен"}
+        return test

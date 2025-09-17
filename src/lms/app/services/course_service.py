@@ -1,11 +1,12 @@
 import logging
 
+from src.lms.app.schemas.course_schema import UpdateCourseSchema
 from src.lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 
 from fastapi import HTTPException
 from fastapi import UploadFile
 
-from src.lms.app.core.utils import save_file, get_static_path
+from src.lms.app.core.utils import save_file, get_static_path, delete_file
 from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById
 from src.lms.app.repositories.course_repo import CourseRepo
 
@@ -16,6 +17,8 @@ class CourseService:
     def __init__(self, course_repo: CourseRepo, teacher_profile_repo: TeacherProfileRepo):
         self.course_repo = course_repo
         self.teacher_profile_repo = teacher_profile_repo
+
+    """Добавление нового курса"""
 
     async def add_new_course(self, file: UploadFile, course_data: InputCreateCourseSchema):
         # --- Проверка существования преподавателя ---
@@ -31,22 +34,52 @@ class CourseService:
         new_course = await self.course_repo.add_instance(course_data.model_dump())
         return CourseSchema.model_validate(new_course)
 
+    """Удаление курса по его uuid"""
+
     async def delete_course(self, uuid: str):
         if not await self.course_repo.get_by_id(uuid):
             raise HTTPException(404, "Курса с указанным UUID не существует")
 
         return await self.course_repo.delete_by_id(uuid)
 
+    """Получения списка всех курсов"""
+
     async def get_all(self):
         courses = await self.course_repo.get_all()
         return [CourseSchema.model_validate(c) for c in courses]
 
+    """Отображение конкретного курса по его uuid"""
+
     async def get_by_id(self, course_id):
         course = await self.course_repo.get_by_id(course_id, relationships=["modules.module_sections"])
         return CourseSchemaById.model_validate(course)
+
+    """Отображение фотографии курса по его uuid"""
 
     async def get_image(self, course_id):
         course = await self.course_repo.get_by_id(course_id)
         if course is None:
             HTTPException(404, f"Курса с ID: {course_id} не существует")
         return course.image_path
+
+    """Обновление курса по его uuid"""
+
+    async def update_course_by_id(self, course_id, image, course_data: UpdateCourseSchema):
+        course = await self.course_repo.get_by_id(course_id)
+
+        if not course:
+            raise HTTPException(404, "Курса с указанным UUID не существует")
+
+        course_data.name = course_data.name or course.name
+        course_data.description = course_data.description or course.description
+        course_data.image_path = course_data.image_path or course.image_path
+
+        if image:
+            # Удаление старой фотографии
+            await delete_file(course.image_path)
+            await save_file(image, course_data.image_path)
+
+
+        update_data = course_data.model_dump(exclude_unset=True)
+
+        return await self.course_repo.update(course, update_data)

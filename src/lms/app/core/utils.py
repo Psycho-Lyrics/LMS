@@ -2,6 +2,7 @@ import os
 import logging
 import uuid
 import aiofiles
+import aiofiles.os
 
 from typing import List
 
@@ -32,10 +33,12 @@ def init_make_static_dirs():
 
     # --- Маршруты ---
     course_images_path = get_static_path() / "courses" / "images"
+    course_videos_path = get_static_path() / "courses" / "videos"
     modules_path = get_static_path() / "modules"
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
+    os.makedirs(course_videos_path, exist_ok=True)
     os.makedirs(modules_path, exist_ok=True)
 
 
@@ -58,6 +61,11 @@ async def save_file(files: list, path: str) -> List[str]:
 
     return results_path
 
+async def delete_file(file_path: str):
+    try:
+        await aiofiles.os.remove(file_path)
+    except FileNotFoundError:
+        logger.error(f"Файл {file_path} не найден")
 
 def is_valid_uuid(val):
     try:
