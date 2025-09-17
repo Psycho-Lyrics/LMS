@@ -1,7 +1,13 @@
+import logging
+
 from sqlalchemy.exc import SQLAlchemyError
 
 from src.lms.app.repositories.base_repo import BaseRepo
 from src.lms.app.models import Module
+
+
+logger = logging.getLogger("lms")
+
 
 class ModuleRepo(BaseRepo):
     def __init__(self, session):

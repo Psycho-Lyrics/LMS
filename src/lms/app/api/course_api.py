@@ -11,8 +11,6 @@ from fastapi.responses import FileResponse
 
 from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById, UpdateCourseSchema
 from src.lms.app.di.annotated import CourseServiceAnnotation
-from src.lms.app.core.utils import get_static_path
-
 
 
 logger = logging.getLogger("lms")
@@ -40,8 +38,6 @@ async def create_course(
         teacher_profile_id=teacher_profile_id
     )
     # --- Формирование данных и самого курса ---
-    image_path = get_static_path() / "courses" / "images" / image.filename
-    course_data.image_path = str(image_path)
     course = await course_service.add_new_course(image, course_data)
 
     # --- Ответ сервера ---

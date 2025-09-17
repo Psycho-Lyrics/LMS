@@ -6,7 +6,7 @@ from sqlalchemy import Integer, ForeignKey, String, text
 from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.testing.schema import mapped_column
 
-from lms.app.core.enums import ModuleSectionType
+from src.lms.app.core.enums import ModuleSectionType
 from src.lms.app.models.association_tables.assignment_test_association import assignment_test_association
 from src.lms.app.models import Base
 
@@ -19,7 +19,7 @@ class Test(Base):
         default=uuid.uuid4
     )
     title: Mapped[str] = mapped_column(String(255), nullable=False, server_default=text("'Untitled'"))
-    type: Mapped[ModuleSectionType] = mapped_column(nullable=False, server_default=ModuleSectionType.TEST.value.upper())
+    type: Mapped[ModuleSectionType] = mapped_column(nullable=True)
 
     questions: Mapped[List["Question"]] = relationship(back_populates='test')
 

@@ -1,12 +1,12 @@
 import logging
 
-from lms.app.schemas.course_schema import UpdateCourseSchema
+from src.lms.app.schemas.course_schema import UpdateCourseSchema
 from src.lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 
 from fastapi import HTTPException
 from fastapi import UploadFile
 
-from src.lms.app.core.utils import save_file, delete_file
+from src.lms.app.core.utils import save_file, get_static_path, delete_file
 from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById
 from src.lms.app.repositories.course_repo import CourseRepo
 
@@ -21,10 +21,16 @@ class CourseService:
     """Добавление нового курса"""
 
     async def add_new_course(self, file: UploadFile, course_data: InputCreateCourseSchema):
+        # --- Проверка существования преподавателя ---
         if not await self.teacher_profile_repo.get_by_id(course_data.teacher_profile_id):
             raise HTTPException(404, "Преподаватель не найден по указанному uuid")
 
-        await save_file(file, course_data.image_path)
+        # --- Формирование маршрутов и сохранение изображение курсов ---
+        course_images_dir = get_static_path() / "courses" / "images"
+        current_course_image_path = await save_file([file] , course_images_dir)
+        course_data.image_path = current_course_image_path[0]
+
+        # --- Создание нового курса и формирование ответа сервиса ---
         new_course = await self.course_repo.add_instance(course_data.model_dump())
         return CourseSchema.model_validate(new_course)
 
@@ -52,6 +58,8 @@ class CourseService:
 
     async def get_image(self, course_id):
         course = await self.course_repo.get_by_id(course_id)
+        if course is None:
+            HTTPException(404, f"Курса с ID: {course_id} не существует")
         return course.image_path
 
     """Обновление курса по его uuid"""

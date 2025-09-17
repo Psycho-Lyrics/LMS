@@ -2,14 +2,14 @@ import uvicorn
 
 from src.lms.app.core.settings import Settings
 from src.lms.app.core.log_configs import LogSetup
-from src.lms.app.core.utils import make_static_dirs
+from src.lms.app.core.utils import init_make_static_dirs
 
 # --- Инициализация конфигурации приложения ---
 settings = Settings()
 Log_setup = LogSetup()
 
 def main(reload: bool):
-    make_static_dirs()
+    init_make_static_dirs()
 
     uvicorn.run(
         app="src.lms.app.main:fastapi_app",

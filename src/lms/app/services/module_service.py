@@ -1,6 +1,9 @@
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
 from src.lms.app.schemas.module_schema import InputCreateModuleSchema, OutputCreateModuleSchema
+from src.lms.app.core.utils import get_static_path, custom_make_static_dir
+
+from pathlib import Path
 
 from fastapi import HTTPException
 
@@ -17,11 +20,12 @@ class ModuleService:
             create_course_schema: InputCreateModuleSchema
     ):
         course = await self.course_repo.get_by_id(course_id)
-
         if not course:
             raise HTTPException(status_code=404, detail="Курс не найден по указанному id")
 
         model = await self.module_repo.add_module(course, create_course_schema.model_dump())
+        module_static_dir = get_static_path() / "modules" / str(model.id)
+        await custom_make_static_dir(module_static_dir)
 
         return OutputCreateModuleSchema.model_validate(model)
 
