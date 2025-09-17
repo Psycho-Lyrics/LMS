@@ -1,12 +1,17 @@
 import logging
 
+from collections import defaultdict
+
 from uuid import UUID
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, status, Request, HTTPException
 
 from src.lms.app.schemas.section_schema import CreateSectionSchema, SectionSchema
 from src.lms.app.di.annotated import ModuleSectionServiceAnnotation
+# from src.lms.app.core.enums import ModelSectionContentType
 
+
+logger = logging.getLogger("lms")
 
 module_section_router = APIRouter(
     prefix="/sections"
@@ -16,10 +21,30 @@ module_section_router = APIRouter(
 async def add_module_section(
         module_id: UUID,
         module_data: CreateSectionSchema,
-        model_section_service: ModuleSectionServiceAnnotation):
-
+        model_section_service: ModuleSectionServiceAnnotation
+):
+    logger.info(module_data)
     return await model_section_service.add_new_module_section(module_id, module_data)
 
+
+@module_section_router.post("/update/{module_section_id}")
+async def insert_content_model_section(
+        module_section_id: UUID,
+        module_section_service: ModuleSectionServiceAnnotation,
+        request: Request
+):
+    # --- Инициализация и извлечение данных запроса ---
+    form_data = await request.form()
+
+    for item in form_data.multi_items():
+        if item[0] in ("files", "hint"):
+            raise HTTPException(status_code=501, detail=f"Функционал {item[0]} на этой версии не реализован")
+
+    # --- Работа сервиса ---
+    await module_section_service.update_module_section(module_section_id, form_data.multi_items())
+
+    # --- Ответ сервера ---
+    return {"message": "Нормалёк"}
 
 @module_section_router.delete("/{module_section_id}", status_code=status.HTTP_200_OK)
 async def delete_module_section(
