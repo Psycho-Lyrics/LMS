@@ -2,9 +2,11 @@ import uuid
 from typing import List
 
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy import Integer, ForeignKey
+from sqlalchemy import Integer, ForeignKey, String, text
 from sqlalchemy.orm import Mapped, relationship
 from sqlalchemy.testing.schema import mapped_column
+
+from lms.app.core.enums import ModuleSectionType
 from src.lms.app.models.association_tables.assignment_test_association import assignment_test_association
 from src.lms.app.models import Base
 
@@ -16,7 +18,8 @@ class Test(Base):
         primary_key=True,
         default=uuid.uuid4
     )
-    number: Mapped[int] = mapped_column(Integer, nullable=False)
+    title: Mapped[str] = mapped_column(String(255), nullable=False, server_default=text("'Untitled'"))
+    type: Mapped[ModuleSectionType] = mapped_column(nullable=False, server_default=ModuleSectionType.TEST.value.upper())
 
     questions: Mapped[List["Question"]] = relationship(back_populates='test')
 

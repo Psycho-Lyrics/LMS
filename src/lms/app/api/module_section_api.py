@@ -1,10 +1,11 @@
-import logging
+from typing import Union, List
 
 from uuid import UUID
 
 from fastapi import APIRouter, status
 
-from src.lms.app.schemas.section_schema import CreateSectionSchema, SectionSchema
+from src.lms.app.schemas.test_schema import TestSchema
+from src.lms.app.schemas.section_schema import CreateSectionSchema, SectionSchema, ModuleSectionContentData
 from src.lms.app.di.annotated import ModuleSectionServiceAnnotation
 
 
@@ -13,13 +14,21 @@ module_section_router = APIRouter(
     tags=["module sections"]
 )
 
-@module_section_router.post("/modules/{module_id}", response_model=SectionSchema, status_code=status.HTTP_200_OK)
+@module_section_router.post("/modules/{module_id}", response_model=Union[SectionSchema, TestSchema], status_code=status.HTTP_201_CREATED)
 async def add_module_section(
         module_id: UUID,
         module_data: CreateSectionSchema,
         model_section_service: ModuleSectionServiceAnnotation):
 
     return await model_section_service.add_new_module_section(module_id, module_data)
+
+@module_section_router.put("/{module_section_id}/content", status_code=status.HTTP_200_OK)
+async def add_module_section_content(
+        module_section_id: UUID,
+        content_data: List[ModuleSectionContentData],
+        model_section_service: ModuleSectionServiceAnnotation
+):
+    return await model_section_service.add_module_section_content(module_section_id, content_data)
 
 
 @module_section_router.delete("/{module_section_id}", status_code=status.HTTP_200_OK)

@@ -75,7 +75,7 @@ async def get_course_by(course_id, course_service: CourseServiceAnnotation):
     return await course_service.get_by_id(course_id)
 
 @course_router.put("/{course_id}", response_model=CourseSchema, status_code=status.HTTP_200_OK)
-async def get_course_by(
+async def update_course_by_id(
     course_service: CourseServiceAnnotation,
     course_id: UUID,
     name: str | None = Form(None),
