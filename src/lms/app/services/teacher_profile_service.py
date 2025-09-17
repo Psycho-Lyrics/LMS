@@ -18,5 +18,5 @@ class TeacherProfileService:
         if not teacher_profile:
             raise HTTPException(404, f"Профиля с ID: {profile_id} не существует.")
 
-        result = await self.teacher_profile_repo.delete_by_id(profile_id)
-        return result
+        await self.teacher_profile_repo.delete_by_id(profile_id)
+        return {"message": "deleted"}
