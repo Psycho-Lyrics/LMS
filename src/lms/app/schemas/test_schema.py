@@ -2,7 +2,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from lms.app.core.enums import ModuleSectionType
+from src.lms.app.core.enums import ModuleSectionType
 
 
 class CreateTestSchema(BaseModel):

@@ -32,11 +32,7 @@ class ModuleSectionService:
 
         # Проверка на то, что текущий тип секции тест
         if create_module_section_schema.type.value == ModuleSectionType.TEST.value:
-            create_test_schema = CreateTestSchema(
-                title = create_module_section_schema.title
-            )
-
-            return await self.test_service.add_test_to_module(module_id, create_test_schema)
+            return await self.test_service.add_test_to_module(module_id, create_module_section_schema)
 
         module_section = await self.module_section_repo.add_module_section(module, create_module_section_schema.model_dump())
 
