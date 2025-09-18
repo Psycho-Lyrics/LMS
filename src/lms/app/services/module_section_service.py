@@ -1,8 +1,6 @@
 from typing import List
 
 from fastapi import HTTPException
-
-from lms.app.core.enums import BlockType
 from src.lms.app.services.test_service import TestService
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
@@ -61,7 +59,7 @@ class ModuleSectionService:
             raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
 
         if not module_section.content:
-            return [{"type": "text", "content": {}}]
+            return []
 
         content_block = module_section.content
 

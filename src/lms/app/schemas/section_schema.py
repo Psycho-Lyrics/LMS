@@ -1,3 +1,5 @@
+from typing import List
+
 from pydantic import BaseModel, Field, ConfigDict
 from src.lms.app.core.enums import ModuleSectionType, BlockType
 from uuid import UUID
@@ -17,6 +19,6 @@ class SectionSchema(BaseModel):
 
 class ModuleSectionContentData(BaseModel):
     type: BlockType
-    content: dict
+    content: dict | List[dict]
 
     model_config = ConfigDict(from_attributes=True)

@@ -12,8 +12,10 @@ file_router = APIRouter(prefix="/files", tags=["files"])
 @file_router.post("/", response_model=FileResponseSchema, status_code=HTTP_201_CREATED)
 async def add_file (
         file: UploadFile = File(...),
-        file_type: str = Form(...)
 ):
+    file_type = file.content_type.split("/")[0]
+    file_format = file.content_type.split("/")[1]
+
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
@@ -21,27 +23,21 @@ async def add_file (
             status_code=HTTP_400_BAD_REQUEST,
             detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
         )
-    return await save_media_file(file_type_enum, file)
+    return await save_media_file(file_type_enum, file, file_format)
 
 @file_router.post("/all", response_model=List[FileResponseSchema], status_code=HTTP_201_CREATED)
 async def add_files(
-        files: List[UploadFile] = File(...),
-        file_type: str = Form(...)
+        files: List[UploadFile] = File(...)
 ):
-    try:
-        file_type_enum = BlockType[file_type.upper()]
-    except KeyError:
-        raise HTTPException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
-        )
-    return await save_media_files(file_type_enum, files)
+    return await save_media_files(files)
 
 @file_router.get("/filepath", response_model=FileResponseSchema, status_code=HTTP_200_OK)
 async def get_filepath(
-        file: UploadFile = File(...),
-        file_type: str = Form(...)
+        file: UploadFile = File(...)
 ):
+    file_type = file.content_type.split("/")[0]
+    file_format = file.content_type.split("/")[1]
+
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
@@ -49,4 +45,4 @@ async def get_filepath(
             status_code=HTTP_400_BAD_REQUEST,
             detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
         )
-    return await get_media_filepath(file_type_enum, file)
+    return await save_media_file(file_type_enum, file, file_format)
