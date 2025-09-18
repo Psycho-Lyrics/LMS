@@ -11,6 +11,7 @@ from src.lms.app.api.module_api import module_router
 from src.lms.app.api.module_section_api import module_section_router
 from src.lms.app.api.question_option_api import option_router
 from src.lms.app.api.student_group_api import student_group_router
+from src.lms.app.api.file_api import file_router
 from src.lms.app.api.test_api import test_router
 from src.lms.app.api.question_api import question_route
 from src.lms.app.core.utils import get_static_path
@@ -55,3 +56,4 @@ fastapi_app.include_router(test_router, prefix="/api/v1")
 fastapi_app.include_router(question_route, prefix="/api/v1")
 fastapi_app.include_router(student_group_router, prefix="/api/v1")
 fastapi_app.include_router(student_profile_router, prefix="/api/v1")
+fastapi_app.include_router(file_router, prefix="/api/v1")

@@ -3,12 +3,8 @@ import logging
 import uuid
 import aiofiles
 import aiofiles.os
-
 from typing import List
-
 from pathlib import Path
-
-from fastapi import UploadFile
 
 
 logger = logging.getLogger("lms")
@@ -35,11 +31,19 @@ def init_make_static_dirs():
     course_images_path = get_static_path() / "courses" / "images"
     course_videos_path = get_static_path() / "courses" / "videos"
     modules_path = get_static_path() / "modules"
+    images_path = get_static_path() / "images"
+    videos_path = get_static_path() / "videos"
+    audios_path = get_static_path() / "audios"
+    files_path = get_static_path() / "audios"
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
     os.makedirs(course_videos_path, exist_ok=True)
     os.makedirs(modules_path, exist_ok=True)
+    os.makedirs(images_path, exist_ok=True)
+    os.makedirs(videos_path, exist_ok=True)
+    os.makedirs(audios_path, exist_ok=True)
+    os.makedirs(files_path, exist_ok=True)
 
 
 async def custom_make_static_dir(path):
