@@ -9,6 +9,7 @@ from typing import List
 from fastapi import APIRouter, status, Form, File, UploadFile
 from fastapi.responses import FileResponse
 
+from src.lms.app.core.utils import get_static_path
 from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById, UpdateCourseSchema
 from src.lms.app.di.annotated import CourseServiceAnnotation
 

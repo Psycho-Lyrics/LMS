@@ -5,7 +5,6 @@ from src.lms.app.models.base import Base
 from src.lms.app.models.courses.course import Course
 from src.lms.app.models.courses.module import Module
 from src.lms.app.models.courses.module_section import ModuleSection
-from src.lms.app.models.courses.module_section_block import ModuleSectionBlock
 
 # --- ACADEMIC PACKAGE ---
 

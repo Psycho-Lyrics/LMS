@@ -2,12 +2,11 @@
 from typing import Union, List
 import logging
 from uuid import UUID
-from fastapi import APIRouter, status, Request, HTTPException
+from fastapi import APIRouter, status
 
 from src.lms.app.schemas.test_schema import TestSchema
 from src.lms.app.schemas.section_schema import CreateSectionSchema, SectionSchema, ModuleSectionContentData
 from src.lms.app.di.annotated import ModuleSectionServiceAnnotation
-# from src.lms.app.core.enums import ModelSectionContentType
 
 
 logger = logging.getLogger("lms")
@@ -35,7 +34,7 @@ async def add_module_section_content(
     return await model_section_service.add_module_section_content(module_section_id, content_data)
 
 @module_section_router.get("/{module_section_id}/content", response_model = List[ModuleSectionContentData], status_code=status.HTTP_200_OK)
-async def add_module_section_content(
+async def get_module_section_content(
         module_section_id: UUID,
         model_section_service: ModuleSectionServiceAnnotation
 ):

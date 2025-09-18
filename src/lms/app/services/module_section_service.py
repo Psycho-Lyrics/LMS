@@ -3,8 +3,6 @@ from typing import List
 from fastapi import HTTPException
 
 from lms.app.core.enums import BlockType
-from src.lms.app.repositories.module_section_block_repo import ModuleSectionBlockRepo
-from src.lms.app.schemas.test_schema import CreateTestSchema
 from src.lms.app.services.test_service import TestService
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
@@ -14,13 +12,10 @@ from src.lms.app.core.enums import ModuleSectionType
 class ModuleSectionService:
     def __init__(self, module_section_repo: ModuleSectionRepo,
                  module_repo: ModuleRepo,
-                 test_service: TestService,
-                 module_section_block_repo: ModuleSectionBlockRepo
-                 ):
+                 test_service: TestService):
         self.module_section_repo = module_section_repo
         self.module_repo = module_repo
         self.test_service = test_service
-        self.module_section_block_repo = module_section_block_repo
 
     async def add_new_module_section(self,
             module_id,
@@ -40,33 +35,23 @@ class ModuleSectionService:
         return module_section
 
     async def add_module_section_content(self, module_section_id, content_data: List[ModuleSectionContentData]):
-        module_section = self.module_section_repo.get_by_id(module_section_id)
+        module_section = await self.module_section_repo.get_by_id(module_section_id)
 
         if not module_section:
             raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
 
-        max_order = await self.module_section_block_repo.get_max_order(module_section_id)
+        # Сериализуем данные
+        serialized_content_data = []
 
-        # Если максимальный порядок равен Null значит это первое добавление блоков к текущей модуль секции
-        current_order = max_order if max_order else 0
+        for item in content_data:
+            serialized_item = item.model_dump()
+            serialized_item['type'] = item.type.value
+            serialized_content_data.append(serialized_item)
 
-        section_content_block = []
+        # Обновляем репозиторий с сериализованными данными
+        await self.module_section_repo.update(module_section, {"content": serialized_content_data})
 
-        for content in content_data:
-            current_order += 1
-            module_section_block_data = content.model_dump()
-
-            block_type = module_section_block_data['type'].value.upper()
-
-            block = await self.module_section_block_repo.add_block_to_module_section(current_order, module_section_id, module_section_block_data["content"], block_type)
-
-            section_content_block.append(block)
-
-        for block in section_content_block:
-            block.type = block.type.lower()
-
-
-        return section_content_block
+        return serialized_content_data
 
 
     async def get_module_section_content(self, module_section_id):
@@ -75,11 +60,10 @@ class ModuleSectionService:
         if not module_section:
             raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
 
-        content_block = await self.module_section_block_repo.get_blocks_module_section(module_section_id)
+        if not module_section.content:
+            return [{"type": "text", "content": {}}]
 
-        for block in content_block:
-            if isinstance(block.type, BlockType):
-                block.type = block.type.value
+        content_block = module_section.content
 
         return content_block
 
