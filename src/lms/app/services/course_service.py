@@ -1,5 +1,6 @@
 import logging
 
+from lms.app.repositories.student_group_repo import StudentGroupRepo
 from src.lms.app.schemas.course_schema import UpdateCourseSchema
 from src.lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 
@@ -14,9 +15,12 @@ logger = logging.getLogger("lms")
 
 
 class CourseService:
-    def __init__(self, course_repo: CourseRepo, teacher_profile_repo: TeacherProfileRepo):
+    def __init__(self, course_repo: CourseRepo,
+                 teacher_profile_repo: TeacherProfileRepo,
+                 student_group_repo: StudentGroupRepo):
         self.course_repo = course_repo
         self.teacher_profile_repo = teacher_profile_repo
+        self.student_group_repo = student_group_repo
 
     """Добавление нового курса"""
 
@@ -83,3 +87,26 @@ class CourseService:
         update_data = course_data.model_dump(exclude_unset=True)
 
         return await self.course_repo.update(course, update_data)
+
+
+    """Метод для добавления группы студентов к курсам"""
+    async def add_student_groups(self, course_id, student_groups_ids):
+        course = await self.course_repo.get_by_id(course_id)
+
+        if not course:
+            raise HTTPException(404, "Курса с указанным UUID не существует")
+
+        for sg_id in student_groups_ids:
+            student_group = await self.student_group_repo.get_by_id(sg_id)
+
+            if not student_group:
+                raise HTTPException(404, f"Группа студентов с указанным UUID {student_group.id} не существует")
+
+            student_group_in_course = self.course_repo.get_student_group(course, student_group)
+
+            if student_group_in_course:
+                raise HTTPException(400, f"Группа студентов с указанным UUID {student_group.id} уже зарегистрирована на данном курсе")
+
+            await self.course_repo.add_student_group_to_course(course, student_group)
+
+        return {"message": "Группы успешно добавлены на курс"}

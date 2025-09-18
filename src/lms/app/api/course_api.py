@@ -91,3 +91,11 @@ async def update_course_by_id(
         course_data.image_path = str(image_path)
 
     return await course_service.update_course_by_id(course_id, image, course_data)
+
+@course_router.post("/{course_id}/student_groups/", status_code=status.HTTP_200_OK)
+async def add_student_groups(
+        course_service: CourseServiceAnnotation,
+        course_id: UUID,
+        student_groups_ids: List[UUID]
+):
+    return await course_service.add_student_groups(course_id, student_groups_ids)
