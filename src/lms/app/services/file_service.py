@@ -3,8 +3,10 @@ from typing import List
 from fastapi import UploadFile, HTTPException
 from starlette.status import HTTP_400_BAD_REQUEST
 
+from lms.app.core.utils import file_exist
+from lms.app.schemas.file_schema import FileResponseSchema
 from src.lms.app.core.enums import  BlockType
-from src.lms.app.core.utils import save_file, get_static_path, file_exist
+from src.lms.app.core.utils import save_file, get_static_path, delete_file
 from pathlib import Path
 
 # ------ Определение фабрики для создания путей для разных типов файлов------
@@ -77,12 +79,22 @@ async def save_media_file(file_type: BlockType, file: UploadFile, file_format):
 
     list_current_media_path = await save_file(files, current_media_path, file_format)
 
-    # path_obj = Path(list_current_media_path[0])
-    #
-    # # Выбираем нужные части пути
-    # result_path = Path(*path_obj.parts[-3:])
+    path_obj = Path(list_current_media_path[0])
 
-    return {"file_path": str(list_current_media_path)}
+    # Выбираем нужные части пути
+    result_path = Path(*path_obj.parts[-3:])
+
+    return {"file_path": str(result_path)}
+
+async def delete_file_by_filepath(filepath : FileResponseSchema):
+    if not await file_exist(filepath.file_path):
+        raise HTTPException(404, f"Файл не найден по указанному маршруту: {filepath.file_path}")
+
+    try:
+        await delete_file(filepath.file_path)
+    except FileNotFoundError as e:
+        raise HTTPException(400,  f"Ошибка при удалении файла: {str(e)}")
+    return {"message": "Файл успешно удален"}
 
 """ Метод для отображения пути файла, по которому он будет сохранятся """
 

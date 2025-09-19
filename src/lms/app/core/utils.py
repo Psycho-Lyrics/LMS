@@ -49,10 +49,15 @@ def init_make_static_dirs():
 async def custom_make_static_dir(path):
     os.makedirs(path, exist_ok=True)
 
-async def file_exist(file, path) -> bool:
-    path = Path(path) / file.filename
+async def file_exist(file_path, file=None) -> bool:
+    if file:
+        path = Path(file_path) / file.filename
 
+        return path.exists()
+
+    path = Path(file_path)
     return path.exists()
+
 
 async def save_file(files: list, path: str, file_type=None) -> List[str]:
     results_path = list()
