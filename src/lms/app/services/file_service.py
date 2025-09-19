@@ -1,9 +1,12 @@
+import mimetypes
+import os
 from typing import List
 
 from fastapi import UploadFile, HTTPException
+from fastapi.responses import FileResponse
 from starlette.status import HTTP_400_BAD_REQUEST
 
-from lms.app.schemas.file_schema import FileResponseSchema
+from lms.app.schemas.file_schema import FileResponseSchema, DownloadFileSchema
 from src.lms.app.core.enums import  BlockType
 from src.lms.app.core.utils import save_file, get_static_path, delete_file
 from pathlib import Path
@@ -114,3 +117,11 @@ async def get_media_filepath(file_type: BlockType, file: UploadFile):
     filepath = Path(current_media_path) / file.filename
 
     return {"file_path": str(filepath)}
+
+""" Метод для отображения самого файла, для его скачивания """
+async def get_file(filepath: DownloadFileSchema):
+    BASE_DIR = Path(__file__).resolve().parent.parent.parent
+    full_path = os.path.join(BASE_DIR, filepath.file_path)
+    media_type, encoding = mimetypes.guess_type(full_path)
+
+    return FileResponse(path=full_path, filename=filepath.file_name, media_type=media_type)

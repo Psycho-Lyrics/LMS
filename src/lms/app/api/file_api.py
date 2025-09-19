@@ -1,10 +1,11 @@
 from typing import List
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
-from starlette.status import HTTP_201_CREATED, HTTP_200_OK, HTTP_400_BAD_REQUEST
-from src.lms.app.services.file_service import save_media_files, save_media_file, delete_file_by_filepath
+from fastapi import APIRouter, UploadFile, File
+from fastapi.responses import FileResponse
+from starlette.status import HTTP_201_CREATED, HTTP_200_OK
+from src.lms.app.services.file_service import save_media_files, save_media_file, delete_file_by_filepath, get_file
 from src.lms.app.schemas.common_schema import ResponseMessage
-from src.lms.app.schemas.file_schema import FileResponseSchema
+from src.lms.app.schemas.file_schema import FileResponseSchema, DownloadFileSchema
 from src.lms.app.core.enums import BlockType
 
 file_router = APIRouter(prefix="/files", tags=["files"])
@@ -47,3 +48,7 @@ async def get_filepath(
         file_type_enum = "etc"
 
     return await save_media_file(file_type_enum, file, file_format)
+
+@file_router.post("/download", status_code=HTTP_200_OK)
+async def delete_file(filepath: DownloadFileSchema):
+    return await get_file(filepath)
