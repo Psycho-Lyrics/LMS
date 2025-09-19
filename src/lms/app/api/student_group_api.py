@@ -28,3 +28,7 @@ async def add_students_to_group(student_group_service: StudentGroupServiceAnnota
                                add_students_schema: List[AddStudentSchema],
                                student_group_id):
     return await student_group_service.add_students_to_group(student_group_id, add_students_schema)
+
+@student_group_router.get("/", response_model=List[StudentGroupSchema], status_code=HTTP_200_OK)
+async def get_student_groups(student_group_service: StudentGroupServiceAnnotation):
+    return await student_group_service.get_all()
