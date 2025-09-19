@@ -27,13 +27,15 @@ class CourseStatus(Enum):
 
 class BlockType(Enum):
     TEXT = "text"
+    FORMULA = "formula"
+    VIDEO_LINK = "video_link"
+
     VIDEO = "video"
     IMAGE = "image"
     FILE = "file"
     CODE = "code"
     AUDIO = "audio"
+
     CALLOUT = "callout"
     BUTTON = "button"
     TABLE = "table"
-    FORMULA = "formula"
-    VIDEO_LINK = "video_link"
