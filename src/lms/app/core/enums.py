@@ -32,7 +32,7 @@ class BlockType(Enum):
 
     VIDEO = "video"
     IMAGE = "image"
-    FILE = "file"
+    FILE = "files"
     CODE = "code"
     AUDIO = "audio"
 

@@ -75,3 +75,8 @@ class StudentGroupService:
             response.append(student_profile)
 
         return response
+
+    """Метод для отображения списка групп студентов"""
+    async def get_all(self):
+        student_groups = await self.student_group_repo.get_all()
+        return [StudentGroupSchema.model_validate(c) for c in student_groups]
