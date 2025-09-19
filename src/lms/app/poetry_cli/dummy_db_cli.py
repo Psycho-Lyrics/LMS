@@ -52,8 +52,8 @@ async def db_init():
             await asyncio.to_thread(db_migrate)
 
     # --- Операции наполнения контентом ---
-    await create_all_profiles()
-    await create_courses()
+    teacher_profiles = await create_all_profiles()
+    await create_courses(teacher_profiles)
 
 
 # --- Скрипты для генерации данных БД ---
@@ -65,7 +65,7 @@ async def create_all_profiles():
             teacher_profile = TeacherProfile()
             student_profile = StudentProfile()
 
-            session.add_all(teacher_profile, student_profile)
+            session.add_all( [teacher_profile, student_profile] )
             teacher_profiles.append(teacher_profile)
 
         await session.commit()
@@ -73,15 +73,22 @@ async def create_all_profiles():
     return teacher_profiles
 
 
-async def create_courses(teacher_profile_ids: list):
+async def create_courses(teacher_profiles: list):
     async with AsyncSessionLocal() as session:
+        status_list = list(CourseStatus)
+
         for i in range(5):
-            status_choice = random.choice(list(CourseStatus))
-            teacher_choice = random.choice(teacher_profile_ids)
+            status_choice = random.choice(status_list)
+            teacher_choice = random.choice(teacher_profiles)
             course = Course(
-                name=faker.name(),
+                name=faker.text(),
                 description=faker.text(),
-                image_path = get_root_path() / "src" / "lms" / "dummy_static" / "Test.jpg",
+                image_path = str(get_root_path() / "src" / "lms" / "dummy_static" / "Test.jpg"),
                 status = status_choice,
-                teacher_profile_ids = teacher_choice
+                teacher_profile_id = teacher_choice.id,
+                teacher_profile = teacher_choice
             )
+            session.add(course)
+        await session.commit()
+
+
