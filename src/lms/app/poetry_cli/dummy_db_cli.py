@@ -10,8 +10,10 @@ from alembic.config import Config
 
 from sqlalchemy import select, text
 
+from src.lms.app.api.student_profile_api import student_profile_router
 from src.lms.app.core.utils import get_root_path
 from src.lms.app.models.users.teacher_profile import TeacherProfile
+from src.lms.app.models.users.student_profile import StudentProfile
 from src.lms.app.db.settings import async_engine, AsyncSessionLocal
 
 logger = logging.getLogger("lms")
@@ -43,14 +45,21 @@ async def db_init():
             await asyncio.to_thread(db_migrate)
 
     # --- Операции наполнения контентом ---
-    await create_teacher_profiles()
+    await create_all_profiles()
+
 
 # --- Скрипты для генерации данных БД ---
-async def create_teacher_profiles():
+async def create_all_profiles():
     async with AsyncSessionLocal() as session:
         for i in range(10):
+            # Профили преподавателей
             teacher_profile = TeacherProfile()
             session.add(teacher_profile)
 
+            # Профили студентов
+            student_profile = StudentProfile()
+            session.add(student_profile)
+
         await session.commit()
+
 
