@@ -9,6 +9,7 @@ from typing import List
 from fastapi import APIRouter, status, Form, File, UploadFile
 from fastapi.responses import FileResponse
 
+from src.lms.app.core.utils import get_static_path
 from src.lms.app.schemas.course_schema import InputCreateCourseSchema, CourseSchema, CourseSchemaById, UpdateCourseSchema
 from src.lms.app.di.annotated import CourseServiceAnnotation
 from src.lms.app.core.utils import get_static_path
@@ -91,3 +92,11 @@ async def update_course_by_id(
         course_data.image_path = str(image_path)
 
     return await course_service.update_course_by_id(course_id, image, course_data)
+
+@course_router.post("/{course_id}/student_groups/", status_code=status.HTTP_200_OK)
+async def add_student_groups(
+        course_service: CourseServiceAnnotation,
+        course_id: UUID,
+        student_groups_ids: List[UUID]
+):
+    return await course_service.add_student_groups(course_id, student_groups_ids)

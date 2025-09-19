@@ -19,5 +19,5 @@ class Module(Base):
     module_sections: Mapped[List['ModuleSection']] = relationship(back_populates='modules', cascade="all, delete-orphan")
 
     tests: Mapped[List["Test"]] = relationship(back_populates='modules', cascade="all, delete-orphan")
-    course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id'))
+    course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id', ondelete="CASCADE"))
     course: Mapped["Course"] = relationship(back_populates="modules")

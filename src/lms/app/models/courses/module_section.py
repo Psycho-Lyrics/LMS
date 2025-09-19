@@ -20,7 +20,7 @@ class ModuleSection(Base):
     title: Mapped[str] = mapped_column(String(255), nullable=False)
     type: Mapped[ModuleSectionType] = mapped_column(nullable=False)
 
-    module_section_blocks: Mapped[List["ModuleSectionBlock"]] = relationship(back_populates='module_section', cascade="all, delete-orphan")
+    content: Mapped[dict] = mapped_column(JSONB, nullable=True)
 
-    module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id'))
+    module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id', ondelete="CASCADE"))
     modules: Mapped['Module'] = relationship(back_populates='module_sections')
