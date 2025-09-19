@@ -22,8 +22,6 @@ from src.lms.app.models.users.teacher_profile import TeacherProfile
 from src.lms.app.models.users.student_profile import StudentProfile
 
 
-
-
 logger = logging.getLogger("lms")
 faker = faker.Faker()
 

@@ -20,7 +20,7 @@ class Option(Base):
     # Мы будем использовать его в JSONB-поле answer_data для ссылок
     option_code: Mapped[str] = mapped_column(String(255), nullable=False,  unique=False)
 
-    question_id: Mapped[UUID] = mapped_column(ForeignKey('question.id'))
+    question_id: Mapped[UUID] = mapped_column(ForeignKey('question.id', ondelete="CASCADE"))
     question: Mapped["Question"] = relationship(back_populates="options")
 
     __table_args__ = (

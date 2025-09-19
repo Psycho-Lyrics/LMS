@@ -31,6 +31,7 @@ class BlockType(Enum):
     IMAGE = "image"
     FILE = "file"
     CODE = "code"
+    AUDIO = "audio"
     CALLOUT = "callout"
     BUTTON = "button"
     TABLE = "table"

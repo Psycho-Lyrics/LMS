@@ -28,5 +28,5 @@ class Question(Base):
         cascade="all, delete-orphan",
     )
 
-    test_id: Mapped[UUID] = mapped_column(ForeignKey('test.id'))
+    test_id: Mapped[UUID] = mapped_column(ForeignKey('test.id', ondelete="CASCADE"))
     test: Mapped["Test"] = relationship(back_populates="questions")
