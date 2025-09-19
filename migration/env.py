@@ -62,7 +62,7 @@ def run_migrations_offline() -> None:
         target_metadata=target_metadata,
         include_schemas=True,
         literal_binds=True,
-        dialect_opts={"paramstyle": "named"},
+        dialect_opts={"paramstyle": "named", "options": "-c search_path=public"},
     )
 
     with context.begin_transaction():
