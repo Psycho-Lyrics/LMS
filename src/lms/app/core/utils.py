@@ -35,6 +35,7 @@ def init_make_static_dirs():
     videos_path = get_static_path() / "videos"
     audios_path = get_static_path() / "audios"
     files_path = get_static_path() / "audios"
+    etc_path = get_static_path() / "etc"
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
@@ -44,6 +45,7 @@ def init_make_static_dirs():
     os.makedirs(videos_path, exist_ok=True)
     os.makedirs(audios_path, exist_ok=True)
     os.makedirs(files_path, exist_ok=True)
+    os.makedirs(etc_path, exist_ok=True)
 
 
 async def custom_make_static_dir(path):

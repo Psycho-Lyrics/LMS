@@ -20,10 +20,8 @@ async def add_file (
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
-        raise HTTPException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
-        )
+        file_type_enum = "etc"
+
     return await save_media_file(file_type_enum, file, file_format)
 
 @file_router.delete("/", response_model=ResponseMessage, status_code=HTTP_200_OK)
@@ -46,8 +44,6 @@ async def get_filepath(
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
-        raise HTTPException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
-        )
+        file_type_enum = "etc"
+
     return await save_media_file(file_type_enum, file, file_format)
