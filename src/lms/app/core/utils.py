@@ -3,12 +3,8 @@ import logging
 import uuid
 import aiofiles
 import aiofiles.os
-
 from typing import List
-
 from pathlib import Path
-
-from fastapi import UploadFile
 
 
 logger = logging.getLogger("lms")
@@ -35,25 +31,41 @@ def init_make_static_dirs():
     course_images_path = get_static_path() / "courses" / "images"
     course_videos_path = get_static_path() / "courses" / "videos"
     modules_path = get_static_path() / "modules"
+    images_path = get_static_path() / "images"
+    videos_path = get_static_path() / "videos"
+    audios_path = get_static_path() / "audios"
+    files_path = get_static_path() / "audios"
 
     # --- Каталоги статики ---
     os.makedirs(course_images_path, exist_ok=True)
     os.makedirs(course_videos_path, exist_ok=True)
     os.makedirs(modules_path, exist_ok=True)
+    os.makedirs(images_path, exist_ok=True)
+    os.makedirs(videos_path, exist_ok=True)
+    os.makedirs(audios_path, exist_ok=True)
+    os.makedirs(files_path, exist_ok=True)
 
 
 async def custom_make_static_dir(path):
     os.makedirs(path, exist_ok=True)
 
+async def file_exist(file, path) -> bool:
+    path = Path(path) / file.filename
 
-async def save_file(files: list, path: str) -> List[str]:
+    return path.exists()
+
+async def save_file(files: list, path: str, file_type=None) -> List[str]:
     results_path = list()
     path = Path(path)
 
     # --- Производит запись файла/файлов---
     for file in files:
         content = await file.read()
-        file_path = path / file.filename
+
+        if file_type:
+            file_path = path / (str(uuid.uuid4()) + "." + file_type)
+        else:
+            file_path = path / file.filename
 
         async with aiofiles.open(str(file_path), "wb") as f:
             await f.write(content)
