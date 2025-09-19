@@ -16,7 +16,8 @@ from src.lms.app.api.file_api import file_router
 from src.lms.app.api.test_api import test_router
 from src.lms.app.api.question_api import question_route
 from src.lms.app.core.utils import get_static_path
-
+from sqladmin import Admin
+from src.lms.app.core.db_context import async_engine
 
 fastapi_app = FastAPI(
     title="API v1",
@@ -59,3 +60,11 @@ fastapi_app.include_router(student_group_router, prefix="/api/v1")
 fastapi_app.include_router(student_profile_router, prefix="/api/v1")
 fastapi_app.include_router(file_router, prefix="/api/v1")
 fastapi_app.include_router(teacher_profile_router, prefix="/api/v1")
+
+
+# Настройка админ панели
+from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin
+
+admin = Admin(fastapi_app, async_engine)
+admin.add_view(StudentProfileAdmin)
+admin.add_view(TeacherProfileAdmin)
