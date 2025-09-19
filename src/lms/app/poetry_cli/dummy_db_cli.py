@@ -4,6 +4,8 @@ import asyncio
 import faker
 import random
 
+from typing import List
+
 import typer
 
 from alembic import command
@@ -17,6 +19,7 @@ from src.lms.app.core.utils import get_root_path
 from src.lms.app.core.enums import CourseStatus
 
 from src.lms.app.models.courses.course import Course
+from src.lms.app.models.courses.module import Module
 
 from src.lms.app.models.users.teacher_profile import TeacherProfile
 from src.lms.app.models.users.student_profile import StudentProfile
@@ -53,7 +56,8 @@ async def db_init():
 
     # --- Операции наполнения контентом ---
     teacher_profiles = await create_all_profiles()
-    await create_courses(teacher_profiles)
+    courses = await create_courses(teacher_profiles)
+    modules = await create_modules(courses)
 
 
 # --- Скрипты для генерации данных БД ---
@@ -61,7 +65,7 @@ async def create_all_profiles():
 
     async with AsyncSessionLocal() as session:
         teacher_profiles = list()
-        for i in range(10):
+        for _ in range(10):
             teacher_profile = TeacherProfile()
             student_profile = StudentProfile()
 
@@ -73,11 +77,12 @@ async def create_all_profiles():
     return teacher_profiles
 
 
-async def create_courses(teacher_profiles: list):
+async def create_courses(teacher_profiles: List[TeacherProfile]):
     async with AsyncSessionLocal() as session:
         status_list = list(CourseStatus)
+        courses= list()
 
-        for i in range(5):
+        for _ in range(5):
             status_choice = random.choice(status_list)
             teacher_choice = random.choice(teacher_profiles)
             course = Course(
@@ -89,6 +94,27 @@ async def create_courses(teacher_profiles: list):
                 teacher_profile = teacher_choice
             )
             session.add(course)
+            courses.append(course)
+
         await session.commit()
+        return courses
+
+
+async def create_modules(courses: List[Course]):
+    async with AsyncSessionLocal() as session:
+        modules = list()
+
+        for _ in range(len(courses) * 2):
+            course_choice = random.choice(courses)
+            module = Module(
+                name = faker.text(),
+                course_id = course_choice.id,
+                course = course_choice,
+            )
+            session.add(module)
+            modules.append(module)
+
+        await session.commit()
+        return modules
 
 
