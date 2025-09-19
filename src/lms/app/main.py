@@ -4,7 +4,8 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from lms.app.api.student_profile_api import student_profile_router
+from src.lms.app.api.student_profile_api import student_profile_router
+from src.lms.app.api.teacher_profile_api import teacher_profile_router
 from src.lms.app.api.course_api import course_router
 from fastapi.staticfiles import StaticFiles
 from src.lms.app.api.module_api import module_router
@@ -57,3 +58,4 @@ fastapi_app.include_router(question_route, prefix="/api/v1")
 fastapi_app.include_router(student_group_router, prefix="/api/v1")
 fastapi_app.include_router(student_profile_router, prefix="/api/v1")
 fastapi_app.include_router(file_router, prefix="/api/v1")
+fastapi_app.include_router(teacher_profile_router, prefix="/api/v1")
