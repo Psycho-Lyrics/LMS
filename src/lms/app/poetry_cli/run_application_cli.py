@@ -16,7 +16,6 @@ def start(
     logger.info("Запуск LMS..")
 
     if migration:
-        alembic_cli.sync_alembic_migrate(message="Auto")
         alembic_cli.sync_alembic_upgrade(revision="head")
 
     main(reload=reload)

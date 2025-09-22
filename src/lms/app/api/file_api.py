@@ -1,9 +1,11 @@
 from typing import List
 
-from fastapi import APIRouter, UploadFile, File, Form, HTTPException
-from starlette.status import HTTP_201_CREATED, HTTP_200_OK, HTTP_400_BAD_REQUEST
-from src.lms.app.services.file_service import save_media_files, save_media_file, get_media_filepath
-from src.lms.app.schemas.file_schema import FileResponseSchema
+from fastapi import APIRouter, UploadFile, File
+from fastapi.responses import FileResponse
+from starlette.status import HTTP_201_CREATED, HTTP_200_OK
+from src.lms.app.services.file_service import save_media_files, save_media_file, delete_file_by_filepath, get_file
+from src.lms.app.schemas.common_schema import ResponseMessage
+from src.lms.app.schemas.file_schema import FileResponseSchema, DownloadFileSchema
 from src.lms.app.core.enums import BlockType
 
 file_router = APIRouter(prefix="/files", tags=["files"])
@@ -19,11 +21,13 @@ async def add_file (
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
-        raise HTTPException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
-        )
+        file_type_enum = "etc"
+
     return await save_media_file(file_type_enum, file, file_format)
+
+@file_router.delete("/", response_model=ResponseMessage, status_code=HTTP_200_OK)
+async def delete_file(filepath : FileResponseSchema):
+    return await delete_file_by_filepath(filepath)
 
 @file_router.post("/all", response_model=List[FileResponseSchema], status_code=HTTP_201_CREATED)
 async def add_files(
@@ -41,8 +45,10 @@ async def get_filepath(
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
-        raise HTTPException(
-            status_code=HTTP_400_BAD_REQUEST,
-            detail=f"Неверный тип вопроса. Доступные типы: {[q.value for q in BlockType]}"
-        )
+        file_type_enum = "etc"
+
     return await save_media_file(file_type_enum, file, file_format)
+
+@file_router.post("/download", status_code=HTTP_200_OK)
+async def delete_file(filepath: DownloadFileSchema):
+    return await get_file(filepath)
