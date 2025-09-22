@@ -33,6 +33,7 @@ aiofiles = "^24.1.0"
 python-multipart = "^0.0.20"
 alembic-postgresql-enum = "^1.8.0"
 sqladmin = {extras = ["full"], version = "^0.21.0"}
+faker = "^37.8.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]

@@ -5,6 +5,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from src.lms.app.repositories.base_repo import BaseRepo
 from src.lms.app.models.association_tables.student_group_course_association import student_group_course_association
+from src.lms.app.models.association_tables.student_course_association import student_course_association
 from src.lms.app.models.courses.course import Course
 
 
@@ -41,3 +42,30 @@ class CourseRepo(BaseRepo):
         result = record.scalar_one_or_none()
 
         return result
+
+    async def get_student(self, course, student):
+        stmt = select(student_course_association).filter_by(
+            student_id=student.id,
+            course_id = course.id
+        )
+
+        record = await self.session.execute(stmt)
+
+        result = record.scalar_one_or_none()
+
+        return result
+
+    async def add_student_to_course(self, course, student):
+        stmt = insert(student_course_association).values(
+            student_id=student.id,
+            course_id=course.id
+        )
+
+        await self.session.execute(stmt)
+
+        try:
+            await self.session.commit()
+        except SQLAlchemyError as e:
+            await self.session.rollback()
+            raise e
+        return True
