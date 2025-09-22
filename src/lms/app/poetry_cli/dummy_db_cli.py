@@ -13,10 +13,11 @@ from alembic.config import Config
 
 from sqlalchemy import select, text
 
+from src.lms.app.api.student_group_api import create_student_group
 from src.lms.app.db.settings import async_engine, AsyncSessionLocal
 
 from src.lms.app.core.utils import get_root_path
-from src.lms.app.core.enums import CourseStatus, BlockType, ModuleSectionType
+from src.lms.app.core.enums import CourseStatus, BlockType, ModuleSectionType, EducationalLevel
 
 from src.lms.app.models.courses.course import Course
 from src.lms.app.models.courses.module import Module
@@ -24,6 +25,8 @@ from src.lms.app.models.courses.module_section import ModuleSection
 
 from src.lms.app.models.users.teacher_profile import TeacherProfile
 from src.lms.app.models.users.student_profile import StudentProfile
+
+from src.lms.app.models.academic.student_group import StudentGroup
 
 
 logger = logging.getLogger("lms")
@@ -115,27 +118,31 @@ async def db_init():
             await asyncio.to_thread(db_migrate)
 
     # --- Операции наполнения контентом ---
-    teacher_profiles = await create_all_profiles()
-    courses = await create_courses(teacher_profiles)
+    profiles = await create_all_profiles()
+    courses = await create_courses(profiles["teachers"])
     modules = await create_modules(courses)
     await create_module_sections(modules)
+    await create_student_groups(students=profiles["students"], courses=courses)
 
 
 # --- Скрипты для генерации данных БД ---
 async def create_all_profiles():
 
     async with AsyncSessionLocal() as session:
-        teacher_profiles = list()
-        for _ in range(10):
+        teacher_profiles = []
+        student_profiles = []
+
+        for _ in range(20):
             teacher_profile = TeacherProfile(name=faker.name())
             student_profile = StudentProfile(name=faker.name())
 
             session.add_all( [teacher_profile, student_profile] )
             teacher_profiles.append(teacher_profile)
+            student_profiles.append(student_profile)
 
         await session.commit()
 
-    return teacher_profiles
+    return {"teachers": teacher_profiles, "students": student_profiles}
 
 
 async def create_courses(teacher_profiles: List[TeacherProfile]):
@@ -196,3 +203,21 @@ async def create_module_sections(modules: List[Module]):
             session.add(module_section)
         await session.commit()
 
+
+async def create_student_groups(students: list[StudentProfile], courses: list[Course]):
+    async with AsyncSessionLocal() as session:
+        for i in range(3):
+            random_num_student_group = f"{faker.random_int(min=2000, max=2025)}-0{faker.random_int(min=1, max=3)}0{faker.random_int(min=1, max=3)}.{faker.random_int(min=1, max=2)}"
+            education_choice = random.choice(list(EducationalLevel))
+
+            multiply_courses_choice = random.sample(courses, 2)
+            multiply_student_choice = random.sample(students, 10)
+
+            group = StudentGroup(
+                name = random_num_student_group,
+                educational_level = education_choice,
+                courses = multiply_courses_choice,
+                students = multiply_student_choice,
+            )
+            session.add(group)
+        await session.commit()
