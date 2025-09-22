@@ -127,8 +127,8 @@ async def create_all_profiles():
     async with AsyncSessionLocal() as session:
         teacher_profiles = list()
         for _ in range(10):
-            teacher_profile = TeacherProfile()
-            student_profile = StudentProfile()
+            teacher_profile = TeacherProfile(name=faker.name())
+            student_profile = StudentProfile(name=faker.name())
 
             session.add_all( [teacher_profile, student_profile] )
             teacher_profiles.append(teacher_profile)
