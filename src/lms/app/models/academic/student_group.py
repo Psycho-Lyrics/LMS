@@ -9,7 +9,6 @@ from src.lms.app.models.association_tables.student_group_course_association impo
 from src.lms.app.models.association_tables.student_group_association import student_group_association
 from src.lms.app.core.enums import EducationalLevel
 
-# TODO: добавить в дальнейшем связь со студентами
 class StudentGroup(Base):
     __tablename__ = "student_group"
 

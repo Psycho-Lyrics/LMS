@@ -7,6 +7,7 @@ class Settings(BaseSettings):
     # --- Конфигурация приложения со значениями по умолчанию ---
     APP_PORT: int = 5000
     APP_HOST: str = "localhost"
+    SECRETE_KEY: str
 
     # --- Конфигурация PostgreSQL ---
     PST_USER: str
