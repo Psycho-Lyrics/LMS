@@ -55,6 +55,7 @@ LMS/
 - SQLAlchemy
 - Uvicorn
 - Pydantic
+- SqlAdmin
 - Redis
 
 # Установка зависимостей
@@ -74,6 +75,8 @@ LMS_APP_HOST=localhost
 LMS_PST_USER=postgres
 LMS_PST_PASSWORD=0000
 LMS_PST_DATABASE=lms
+# Испильзуется для настройкий авторизации в админ панели
+LMS_SECRETE_KEY=<секретные ключ>
 
 LMS_PST_PORT=5432
 LMS_PST_HOST=localhost
@@ -89,6 +92,14 @@ poetry run db-upgrade
 Пребывая в корневом каталоге проекта, воспользуйтесь командой:
 ```powershell
 poetry run start
+```
+
+# Админ панель
+В данном приложении реализована админ панель, с помощью технологии SqlAdmin. Для того чтобы получить доступ к ней, нужно
+вбить в поисковую строку браузера
+
+```dotenv
+<Адресс приложения>/amdin
 ```
 
 # Перечень доступных команд

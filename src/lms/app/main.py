@@ -4,6 +4,9 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
+from lms.app.admin.admin_views import StudentGroupAdmin
+from lms.app.admin.auth import AdminAuth
+from lms.app.core.settings import Settings
 from src.lms.app.api.student_profile_api import student_profile_router
 from src.lms.app.api.teacher_profile_api import teacher_profile_router
 from src.lms.app.api.course_api import course_router
@@ -16,7 +19,8 @@ from src.lms.app.api.file_api import file_router
 from src.lms.app.api.test_api import test_router
 from src.lms.app.api.question_api import question_route
 from src.lms.app.core.utils import get_static_path
-
+from sqladmin import Admin
+from src.lms.app.core.db_context import async_engine
 
 fastapi_app = FastAPI(
     title="API v1",
@@ -24,6 +28,8 @@ fastapi_app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+settings = Settings()
 
 @fastapi_app.exception_handler(Exception)
 async def universal_exception_handler(request: Request, exc: Exception):
@@ -59,3 +65,16 @@ fastapi_app.include_router(student_group_router, prefix="/api/v1")
 fastapi_app.include_router(student_profile_router, prefix="/api/v1")
 fastapi_app.include_router(file_router, prefix="/api/v1")
 fastapi_app.include_router(teacher_profile_router, prefix="/api/v1")
+
+
+# ---- Настройка админ панели ----
+from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin
+
+# ---- Настройка авторизации для админ панели ----
+authentication_backend = AdminAuth(secret_key=settings.SECRETE_KEY)
+
+# ---- Настройка Вью моделей для отображения в интерфейсе админ панели ----
+admin = Admin(app=fastapi_app, engine=async_engine, authentication_backend=authentication_backend)
+admin.add_view(StudentProfileAdmin)
+admin.add_view(TeacherProfileAdmin)
+admin.add_view(StudentGroupAdmin)
