@@ -9,6 +9,7 @@ class InputCreateModuleSchema(BaseModel):
 class OutputCreateModuleSchema(BaseModel):
     id: UUID
     name: str
+    module_sections: List | None
 
     model_config = ConfigDict(from_attributes=True)
 
