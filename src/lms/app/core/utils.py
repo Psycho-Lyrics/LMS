@@ -70,6 +70,7 @@ async def save_file(files: list, path: str, file_type=None) -> List[str]:
         content = await file.read()
 
         if file_type:
+            # Генерируем случайное имя в формате uuid для нового файла
             file_path = path / (str(uuid.uuid4()) + "." + file_type)
         else:
             file_path = path / file.filename

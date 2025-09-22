@@ -1,7 +1,6 @@
 from typing import List
 
 from fastapi import APIRouter, UploadFile, File
-from fastapi.responses import FileResponse
 from starlette.status import HTTP_201_CREATED, HTTP_200_OK
 from src.lms.app.services.file_service import save_media_files, save_media_file, delete_file_by_filepath, get_file
 from src.lms.app.schemas.common_schema import ResponseMessage
@@ -18,6 +17,7 @@ async def add_file (
     file_type = file.content_type.split("/")[0]
     file_format = file.content_type.split("/")[1]
 
+    # --- Проверка на существование типа файл, если такого типа не предусмотрено, то файл будет помещён в папку etc ---
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
@@ -42,6 +42,7 @@ async def get_filepath(
     file_type = file.content_type.split("/")[0]
     file_format = file.content_type.split("/")[1]
 
+    # --- Проверка на существование типа файл, если такого типа не предусмотрено, то файл будет помещён в папку etc ---
     try:
         file_type_enum = BlockType[file_type.upper()]
     except KeyError:
