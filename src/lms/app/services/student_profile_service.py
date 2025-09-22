@@ -19,3 +19,5 @@ class StudentProfileService:
 
         return [StudentProfileSchema.model_validate(nsp) for nsp in new_student_profiles]
 
+    async def get_all(self):
+        return await self.student_profile_repo.get_all()
