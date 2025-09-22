@@ -73,6 +73,7 @@ from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdm
 # ---- Настройка авторизации для админ панели ----
 authentication_backend = AdminAuth(secret_key=settings.SECRETE_KEY)
 
+# ---- Настройка Вью моделей для отображения в интерфейсе админ панели ----
 admin = Admin(app=fastapi_app, engine=async_engine, authentication_backend=authentication_backend)
 admin.add_view(StudentProfileAdmin)
 admin.add_view(TeacherProfileAdmin)
