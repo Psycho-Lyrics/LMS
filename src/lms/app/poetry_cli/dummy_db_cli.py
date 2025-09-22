@@ -47,21 +47,21 @@ def get_fake_content_of_type(key: BlockType):
     """Возвращает валидную пару ключ-значения с моковыми данными"""
     dummy_static_path = get_root_path() / "src" / "lms" / "dummy_static"
     content_of_type = {
-        BlockType.TEXT: faker.text(),
-        BlockType.FORMULA: faker.text(),
-        BlockType.VIDEO_LINK: faker.url(),
+        BlockType.TEXT: lambda : faker.text(max_nb_chars=100),
+        BlockType.FORMULA: lambda : faker.text(max_nb_chars=100),
+        BlockType.VIDEO_LINK: lambda: faker.url(),
 
-        BlockType.VIDEO: str(dummy_static_path / "Video.MP4"),
-        BlockType.IMAGE: str(dummy_static_path / "Image.jpg"),
-        BlockType.FILE: str(dummy_static_path / "File.docx"),
-        BlockType.CODE: str(dummy_static_path / "Code.html"),
-        BlockType.AUDIO: str(dummy_static_path / "Audio.ogg"),
+        BlockType.VIDEO: lambda: str(dummy_static_path / "Video.MP4"),
+        BlockType.IMAGE: lambda: str(dummy_static_path / "Image.jpg"),
+        BlockType.FILE: lambda: str(dummy_static_path / "File.docx"),
+        BlockType.CODE: lambda: str(dummy_static_path / "Code.html"),
+        BlockType.AUDIO: lambda: str(dummy_static_path / "Audio.ogg"),
 
-        BlockType.CALLOUT: get_specific_content_of_type(BlockType.CALLOUT),
-        BlockType.BUTTON: get_specific_content_of_type(BlockType.BUTTON),
-        BlockType.TABLE: get_specific_content_of_type(BlockType.TABLE),
+        BlockType.CALLOUT: lambda: get_specific_content_of_type(BlockType.CALLOUT),
+        BlockType.BUTTON: lambda: get_specific_content_of_type(BlockType.BUTTON),
+        BlockType.TABLE: lambda: get_specific_content_of_type(BlockType.TABLE),
     }
-    return {key.value: content_of_type[key]}
+    return {key.value: content_of_type[key]()}
 
 
 def get_fake_section_block():
