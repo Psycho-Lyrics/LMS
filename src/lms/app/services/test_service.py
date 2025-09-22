@@ -18,3 +18,11 @@ class TestService:
         test = await self.test_repo.add_test(module, create_test_schema.model_dump())
 
         return test
+
+    async def get_test(self, test_id):
+        test = await self.test_repo.get_by_id(test_id)
+
+        if not test:
+            raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
+
+        return TestSchema.model_validate(test)

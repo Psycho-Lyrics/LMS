@@ -1,3 +1,5 @@
+import json
+
 from src.lms.app.repositories.course_repo import CourseRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
 from src.lms.app.schemas.module_schema import InputCreateModuleSchema, OutputCreateModuleSchema
@@ -27,7 +29,11 @@ class ModuleService:
         module_static_dir = get_static_path() / "modules" / str(model.id)
         await custom_make_static_dir(module_static_dir)
 
-        return OutputCreateModuleSchema.model_validate(model)
+        module = {column.name: getattr(model, column.name) for column in model.__table__.columns}
+
+        module['module_sections'] = []
+
+        return  OutputCreateModuleSchema.model_validate(module)
 
 
     async def delete(self, module_uuid: int):

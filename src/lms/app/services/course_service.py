@@ -1,6 +1,7 @@
 import logging
 
 from lms.app.repositories.student_group_repo import StudentGroupRepo
+from lms.app.repositories.student_profile_repo import StudentProfileRepo
 from src.lms.app.schemas.course_schema import UpdateCourseSchema
 from src.lms.app.repositories.teacher_profile_repo import TeacherProfileRepo
 
@@ -17,10 +18,12 @@ logger = logging.getLogger("lms")
 class CourseService:
     def __init__(self, course_repo: CourseRepo,
                  teacher_profile_repo: TeacherProfileRepo,
-                 student_group_repo: StudentGroupRepo):
+                 student_group_repo: StudentGroupRepo,
+                 student_profile_repo: StudentProfileRepo):
         self.course_repo = course_repo
         self.teacher_profile_repo = teacher_profile_repo
         self.student_group_repo = student_group_repo
+        self.student_profile_repo = student_profile_repo
 
     """Добавление нового курса"""
 
@@ -78,18 +81,20 @@ class CourseService:
         course_data.description = course_data.description or course.description
         course_data.image_path = course_data.image_path or course.image_path
 
+        temp = None
         if image:
             # Удаление старой фотографии
             await delete_file(course.image_path)
-            await save_file(image, course_data.image_path)
+            temp = await save_file([image], course_data.image_path)
 
+        course_data.image_path = temp[0]
 
         update_data = course_data.model_dump(exclude_unset=True)
 
         return await self.course_repo.update(course, update_data)
 
 
-    """Метод для добавления группы студентов к курсам"""
+    """Метод для добавления группы студентов к курсу"""
     async def add_student_groups(self, course_id, student_groups_ids):
         course = await self.course_repo.get_by_id(course_id)
 
@@ -110,3 +115,24 @@ class CourseService:
             await self.course_repo.add_student_group_to_course(course, student_group)
 
         return {"message": "Группы успешно добавлены на курс"}
+
+    """Метод для добавления студента к курсу"""
+    async def add_student(self, course_id, student_ids):
+        course = await self.course_repo.get_by_id(course_id)
+
+        if not course:
+            raise HTTPException(404, "Курса с указанным UUID не существует")
+
+        for si in student_ids:
+            student_profile = await self.student_profile_repo.get_by_id(si)
+
+            if not student_profile:
+                raise HTTPException(404, "Студента с указанным UUID не существует")
+
+            if await self.course_repo.get_student(course, student_profile):
+                raise HTTPException(400, "Студента с указанным UUID уже состоит на данном курсе")
+
+            await self.course_repo.add_student_to_course(course, student_profile)
+
+
+        return {"message": "Студенты успешно добавлен на указанный курс"}

@@ -71,8 +71,10 @@ def get_student_group_repo(session: AsyncSession = Depends(get_db)) -> StudentGr
 
 def get_course_service(course_repo: CourseRepo = Depends(get_course_repo),
                        teacher_profile_repo: TeacherProfileRepo = Depends(get_teacher_profile_repo),
-                       student_group_repo: StudentGroupRepo = Depends(get_student_group_repo)) -> CourseService:
-    return CourseService(course_repo, teacher_profile_repo, student_group_repo)
+                       student_group_repo: StudentGroupRepo = Depends(get_student_group_repo),
+                       student_profile_repo: StudentProfileRepo = Depends(get_student_profile_repo)) -> CourseService:
+
+    return CourseService(course_repo, teacher_profile_repo, student_group_repo, student_profile_repo)
 
 def get_module_service(module_repo: ModuleRepo = Depends(get_module_repo),
                        course_repo: CourseRepo = Depends(get_course_repo)) -> ModuleService:
