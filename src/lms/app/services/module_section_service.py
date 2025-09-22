@@ -55,8 +55,15 @@ class ModuleSectionService:
     async def get_module_section_content(self, module_section_id):
         module_section = await self.module_section_repo.get_by_id(module_section_id)
 
+        # Проверка на существование модуля секции
+        # Если практика или лекция существуют с таким module_section_id, то отображаем их содержимое
+        # В противном случаем, мы проверяем существование теста по module_section_id
+        # Если тест существует, то отображаем его содержимое, если нет, выбрасываем ошибку
+        # Ошибка выбрасывается в сервисе для тестов
         if not module_section:
-            raise HTTPException(404, "Данный секция модуля не найден по указанному uuid")
+            test = await self.test_service.get_test(module_section_id)
+
+            return test
 
         if not module_section.content:
             return []
