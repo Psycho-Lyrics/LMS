@@ -6,7 +6,8 @@ from lms.app.repositories.question_option_repo import OptionRepo
 from lms.app.repositories.test_repo import TestRepo
 from lms.app.schemas.question_options_schema import CreateOptionSchema
 from lms.app.schemas.question_schema import CreateQuestionSchema, SingleCorrectAnswer, \
-    MultipleCorrectAnswer, OrderCorrectAnswer, MatchingCorrectAnswer, OpenCorrectAnswer, QuestionSchema
+    MultipleCorrectAnswer, OrderCorrectAnswer, MatchingCorrectAnswer, OpenCorrectAnswer, QuestionSchema, \
+    QuestionMediaSchema
 from src.lms.app.repositories.question_repo import QuestionRepo
 from src.lms.app.core.utils import get_static_path, is_valid_uuid
 from fastapi import File, HTTPException
@@ -20,6 +21,25 @@ class QuestionService:
         self.question_repo = question_repo
         self.test_repo = test_repo
         self.option_repo = option_repo
+
+    async def get_question(self, question_id):
+        question = await self.question_repo.get_by_id(question_id, ["options"])
+
+        media = QuestionMediaSchema(
+            type=question.media_type,
+            info=question.media_url
+        )
+        response = QuestionSchema(
+            id=question.id,
+            title=question.title,
+            question_type=question.question_type,
+            media=media,
+            score=question.score,
+            question_options=[op for op in question.options],
+            answer_data=question.answer_data
+        )
+
+        return response
 
     async def add_question_to_test(self, test_id, question_data: CreateQuestionSchema):
         test = await self.test_repo.get_by_id(test_id)
@@ -54,7 +74,7 @@ class QuestionService:
             media=question_data.media,
             score=question_data.score,
             question_options=options,
-            answer_data=correct_answer.model_dump()
+            answer_data=correct_answer
         )
 
         return response
@@ -84,8 +104,6 @@ class QuestionService:
         OpenCorrectAnswer
     ]
 ):
-        if not is_valid_uuid(question_id):
-            raise HTTPException(400, "Неверный формат uuid")
 
         question = await self.question_repo.get_by_id(question_id)
 
@@ -95,7 +113,11 @@ class QuestionService:
         if correct_answer.type != question.question_type.value:
             raise HTTPException(400, "Тип правильных ответов не совпадает с типом вопроса")
 
-        await self.question_repo.update(question, correct_answer.model_dump())
+        update = {
+            "answer_data": correct_answer.model_dump()
+        }
 
-        return correct_answer
+        await self.question_repo.update(question, update)
+
+        return correct_answer.model_dump()
 

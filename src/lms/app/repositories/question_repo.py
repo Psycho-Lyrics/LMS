@@ -19,6 +19,9 @@ class QuestionRepo(BaseRepo):
             score=data.score
         )
 
+        if "type" in data.media:
+            question.media_type = data.media["type"]
+
         question.test = test
 
         self.session.add(question)

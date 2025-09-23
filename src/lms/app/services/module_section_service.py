@@ -66,8 +66,9 @@ class ModuleSectionService:
 
             question_ids = await self.test_service.get_question_ids(test.id)
 
+            # Формируем запрос на отображение контента для теста
             test_response = TestWithQuestionsSchema(
-                content=[q.id for q in question_ids],
+                content=[{"id": q.id, "type": q.question_type} for q in question_ids],
                 id=test.id,
                 title=test.title,
                 type=test.type

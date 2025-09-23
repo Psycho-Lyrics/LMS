@@ -14,7 +14,7 @@ from src.lms.app.models import (
 from src.lms.app.models.association_tables.student_group_course_association import student_group_course_association
 from src.lms.app.models.association_tables.assignment_test_association import assignment_test_association
 from src.lms.app.models.association_tables.student_group_association import student_group_association
-from src.lms.app.models.association_tables.student_course_association import student_group_course_association
+from src.lms.app.models.association_tables.student_course_association import student_course_association
 
 from alembic import context
 

@@ -62,12 +62,15 @@ class QuestionSchema(BaseModel):
     media:  QuestionMediaSchema
     score: int
     question_options: List[CreateOptionSchema]
+    # None был поставлен для того, чтобы нормально отрабатывал стерилизатор, при answer_data = None
+    # Потому что на момент тестирования в БД присутствовали записи с answer_data = None
     answer_data: Union [
         SingleCorrectAnswer,
         MultipleCorrectAnswer,
         OrderCorrectAnswer,
         MatchingCorrectAnswer,
-        OpenCorrectAnswer
+        OpenCorrectAnswer,
+        None
     ]
 
     model_config = ConfigDict(from_attributes=True, extra='ignore')
