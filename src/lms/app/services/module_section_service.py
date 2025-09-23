@@ -4,6 +4,7 @@ from fastapi import HTTPException
 from src.lms.app.services.test_service import TestService
 from src.lms.app.repositories.module_section_repo import ModuleSectionRepo
 from src.lms.app.repositories.module_repo import ModuleRepo
+from src.lms.app.schemas.test_schema import TestWithQuestionsSchema
 from src.lms.app.schemas.section_schema import CreateSectionSchema, ModuleSectionContentData
 from src.lms.app.core.enums import ModuleSectionType
 
@@ -63,7 +64,15 @@ class ModuleSectionService:
         if not module_section:
             test = await self.test_service.get_test(module_section_id)
 
-            return test
+            question_ids = await self.test_service.get_question_ids(test.id)
+
+            test_response = TestWithQuestionsSchema(
+                content=[q.id for q in question_ids],
+                id=test.id,
+                title=test.title,
+                type=test.type
+            )
+            return test_response
 
         if not module_section.content:
             return []
