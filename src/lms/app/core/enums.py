@@ -18,6 +18,7 @@ class QuestionType(Enum):
 
 class QuestionMediaType(Enum):
     VIDEO = "video"
+    AUDIO = "audio"
     PHOTO = "photo"
     FORMULA = "formula"
 
