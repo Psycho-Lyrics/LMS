@@ -14,5 +14,4 @@ class TeacherProfile(Base):
         primary_key=True,
         default=uuid.uuid4
     )
-    name: Mapped[str]
     courses: Mapped[List["Course"]] = relationship(back_populates='teacher_profile', cascade="all, delete-orphan")

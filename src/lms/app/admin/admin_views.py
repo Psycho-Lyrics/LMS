@@ -17,7 +17,6 @@ class StudentProfileAdmin(BasicModelViewConfig, model=StudentProfile):
     name_plural = "Профиль студентов"
 
     column_list = [
-        StudentProfile.name,
         StudentProfile.id,
     ]
 
@@ -26,7 +25,6 @@ class TeacherProfileAdmin(BasicModelViewConfig, model=TeacherProfile):
     name_plural = "Профиль учителей"
 
     column_list = [
-        TeacherProfile.name,
         TeacherProfile.id,
         TeacherProfile.courses
     ]

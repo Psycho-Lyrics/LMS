@@ -16,8 +16,6 @@ class StudentProfile(Base):
         primary_key=True,
         default=uuid.uuid4
     )
-    name: Mapped[str]
-
     student_group: Mapped[List["StudentGroup"]] = relationship(
         secondary=student_group_association, back_populates="students"
     )

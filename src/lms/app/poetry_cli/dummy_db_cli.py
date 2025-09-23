@@ -133,8 +133,8 @@ async def create_all_profiles():
         student_profiles = []
 
         for _ in range(20):
-            teacher_profile = TeacherProfile(name=faker.name())
-            student_profile = StudentProfile(name=faker.name())
+            teacher_profile = TeacherProfile()
+            student_profile = StudentProfile()
 
             session.add_all( [teacher_profile, student_profile] )
             teacher_profiles.append(teacher_profile)
