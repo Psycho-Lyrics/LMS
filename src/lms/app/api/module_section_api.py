@@ -33,7 +33,7 @@ async def add_module_section_content(
 ):
     return await model_section_service.add_module_section_content(module_section_id, content_data)
 
-@module_section_router.get("/{module_section_id}/content", response_model = Union[List[ModuleSectionContentData], List] , status_code=status.HTTP_200_OK)
+@module_section_router.get("/{module_section_id}/content", response_model = Union[List[ModuleSectionContentData], List, TestSchema] , status_code=status.HTTP_200_OK)
 async def get_module_section_content(
         module_section_id: UUID,
         model_section_service: ModuleSectionServiceAnnotation
