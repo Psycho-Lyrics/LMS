@@ -21,3 +21,6 @@ class StudentProfileService:
 
     async def get_all(self):
         return await self.student_profile_repo.get_all()
+
+    async def get_all_students_paginated(self, page, size):
+        return await self.student_profile_repo.get_all_paginated(page, size)

@@ -29,3 +29,12 @@ async def get_student_profiles(
         student_profile_service: StudentProfileAnnotation
 ):
     return await student_profile_service.get_all()
+
+
+@student_profile_router.get("/paginated", status_code=HTTP_200_OK)
+async def get_student_profiles(
+        student_profile_service: StudentProfileAnnotation,
+        page: int = 1,
+        size: int = 10
+):
+    return await student_profile_service.get_all_students_paginated(page, size)

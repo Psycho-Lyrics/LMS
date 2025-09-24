@@ -1,4 +1,5 @@
 from fastapi import FastAPI
+from fastapi_pagination import add_pagination
 from starlette import status
 from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
@@ -66,6 +67,8 @@ fastapi_app.include_router(student_profile_router, prefix="/api/v1")
 fastapi_app.include_router(file_router, prefix="/api/v1")
 fastapi_app.include_router(teacher_profile_router, prefix="/api/v1")
 
+# --- Настройка пагинации в приложении ---
+add_pagination(fastapi_app)
 
 # ---- Настройка админ панели ----
 from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin
