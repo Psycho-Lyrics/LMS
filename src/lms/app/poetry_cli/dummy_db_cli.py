@@ -13,10 +13,11 @@ from alembic.config import Config
 
 from sqlalchemy import select, text
 
+from src.lms.app.api.student_group_api import create_student_group
 from src.lms.app.db.settings import async_engine, AsyncSessionLocal
 
 from src.lms.app.core.utils import get_root_path
-from src.lms.app.core.enums import CourseStatus, BlockType, ModuleSectionType
+from src.lms.app.core.enums import CourseStatus, BlockType, ModuleSectionType, EducationalLevel
 
 from src.lms.app.models.courses.course import Course
 from src.lms.app.models.courses.module import Module
@@ -24,6 +25,8 @@ from src.lms.app.models.courses.module_section import ModuleSection
 
 from src.lms.app.models.users.teacher_profile import TeacherProfile
 from src.lms.app.models.users.student_profile import StudentProfile
+
+from src.lms.app.models.academic.student_group import StudentGroup
 
 
 logger = logging.getLogger("lms")
@@ -47,21 +50,21 @@ def get_fake_content_of_type(key: BlockType):
     """Возвращает валидную пару ключ-значения с моковыми данными"""
     dummy_static_path = get_root_path() / "src" / "lms" / "dummy_static"
     content_of_type = {
-        BlockType.TEXT: faker.text(),
-        BlockType.FORMULA: faker.text(),
-        BlockType.VIDEO_LINK: faker.url(),
+        BlockType.TEXT: lambda : faker.text(max_nb_chars=100),
+        BlockType.FORMULA: lambda : faker.text(max_nb_chars=100),
+        BlockType.VIDEO_LINK: lambda: faker.url(),
 
-        BlockType.VIDEO: str(dummy_static_path / "Video.MP4"),
-        BlockType.IMAGE: str(dummy_static_path / "Image.jpg"),
-        BlockType.FILE: str(dummy_static_path / "File.docx"),
-        BlockType.CODE: str(dummy_static_path / "Code.html"),
-        BlockType.AUDIO: str(dummy_static_path / "Audio.ogg"),
+        BlockType.VIDEO: lambda: str(dummy_static_path / "Video.MP4"),
+        BlockType.IMAGE: lambda: str(dummy_static_path / "Image.jpg"),
+        BlockType.FILE: lambda: str(dummy_static_path / "File.docx"),
+        BlockType.CODE: lambda: str(dummy_static_path / "Code.html"),
+        BlockType.AUDIO: lambda: str(dummy_static_path / "Audio.ogg"),
 
-        BlockType.CALLOUT: get_specific_content_of_type(BlockType.CALLOUT),
-        BlockType.BUTTON: get_specific_content_of_type(BlockType.BUTTON),
-        BlockType.TABLE: get_specific_content_of_type(BlockType.TABLE),
+        BlockType.CALLOUT: lambda: get_specific_content_of_type(BlockType.CALLOUT),
+        BlockType.BUTTON: lambda: get_specific_content_of_type(BlockType.BUTTON),
+        BlockType.TABLE: lambda: get_specific_content_of_type(BlockType.TABLE),
     }
-    return {key.value: content_of_type[key]}
+    return {key.value: content_of_type[key]()}
 
 
 def get_fake_section_block():
@@ -115,27 +118,31 @@ async def db_init():
             await asyncio.to_thread(db_migrate)
 
     # --- Операции наполнения контентом ---
-    teacher_profiles = await create_all_profiles()
-    courses = await create_courses(teacher_profiles)
+    profiles = await create_all_profiles()
+    courses = await create_courses(profiles["teachers"])
     modules = await create_modules(courses)
     await create_module_sections(modules)
+    await create_student_groups(students=profiles["students"], courses=courses)
 
 
 # --- Скрипты для генерации данных БД ---
 async def create_all_profiles():
 
     async with AsyncSessionLocal() as session:
-        teacher_profiles = list()
-        for _ in range(10):
+        teacher_profiles = []
+        student_profiles = []
+
+        for _ in range(20):
             teacher_profile = TeacherProfile()
             student_profile = StudentProfile()
 
             session.add_all( [teacher_profile, student_profile] )
             teacher_profiles.append(teacher_profile)
+            student_profiles.append(student_profile)
 
         await session.commit()
 
-    return teacher_profiles
+    return {"teachers": teacher_profiles, "students": student_profiles}
 
 
 async def create_courses(teacher_profiles: List[TeacherProfile]):
@@ -196,3 +203,21 @@ async def create_module_sections(modules: List[Module]):
             session.add(module_section)
         await session.commit()
 
+
+async def create_student_groups(students: list[StudentProfile], courses: list[Course]):
+    async with AsyncSessionLocal() as session:
+        for i in range(3):
+            random_num_student_group = f"{faker.random_int(min=2000, max=2025)}-0{faker.random_int(min=1, max=3)}0{faker.random_int(min=1, max=3)}.{faker.random_int(min=1, max=2)}"
+            education_choice = random.choice(list(EducationalLevel))
+
+            multiply_courses_choice = random.sample(courses, 2)
+            multiply_student_choice = random.sample(students, 10)
+
+            group = StudentGroup(
+                name = random_num_student_group,
+                educational_level = education_choice,
+                courses = multiply_courses_choice,
+                students = multiply_student_choice,
+            )
+            session.add(group)
+        await session.commit()
