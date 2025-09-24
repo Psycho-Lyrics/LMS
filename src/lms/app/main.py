@@ -68,7 +68,7 @@ fastapi_app.include_router(teacher_profile_router, prefix="/api/v1")
 
 
 # ---- Настройка админ панели ----
-from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin, CoursesAdmin
+from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin, CoursesAdmin, ModulesAdmin
 
 # ---- Настройка авторизации для админ панели ----
 authentication_backend = AdminAuth(secret_key=settings.SECRETE_KEY)
@@ -81,3 +81,4 @@ admin.add_view(TeacherProfileAdmin)
 admin.add_view(StudentGroupAdmin)
 
 admin.add_view(CoursesAdmin)
+admin.add_view(ModulesAdmin)
