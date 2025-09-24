@@ -58,8 +58,14 @@ class CourseService:
     """Отображение конкретного курса по его uuid"""
 
     async def get_by_id(self, course_id):
-        course = await self.course_repo.get_by_id(course_id, relationships=["modules.module_sections"])
-        return CourseSchemaById.model_validate(course)
+        course = await self.course_repo.get_by_id(course_id, relationships=["modules.module_sections", "modules.tests"])
+
+        course_data = CourseSchemaById.model_validate(course)
+
+        for m in course_data.modules:
+            m.module_sections.extend(m.tests)
+
+        return course_data.model_dump(exclude={'modules': {'__all__': {'tests'}}})
 
     """Отображение фотографии курса по его uuid"""
 

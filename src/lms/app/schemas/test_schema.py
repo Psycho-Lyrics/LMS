@@ -1,3 +1,4 @@
+from typing import List
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field
@@ -14,4 +15,12 @@ class TestSchema(BaseModel):
     id: UUID
     title: str = Field(max_length=255)
     type: ModuleSectionType
+    model_config = ConfigDict(from_attributes=True)
+
+class TestWithQuestionsSchema(BaseModel):
+    id: UUID
+    title: str = Field(max_length=255)
+    type: ModuleSectionType
+    content: List[dict]
+
     model_config = ConfigDict(from_attributes=True)
