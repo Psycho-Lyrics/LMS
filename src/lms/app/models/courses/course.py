@@ -29,3 +29,6 @@ class Course(Base):
 
     teacher_profile_id: Mapped[UUID] = mapped_column(ForeignKey("teacher_profile.id"))
     teacher_profile: Mapped["TeacherProfile"] = relationship(back_populates="courses")
+
+    def __str__(self):
+        return str(self.id)

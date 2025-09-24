@@ -23,14 +23,12 @@ class StudentProfileAdmin(BasicModelViewConfig, model=StudentProfile):
 
     column_list = [
         StudentProfile.id,
+        StudentProfile.student_group
     ]
     column_labels = {
         StudentProfile.id: "Идентификатор",
         StudentProfile.student_group: "Группы",
         StudentProfile.grades: "Оценки"
-    }
-    column_formatters = {
-        StudentProfile.student_group: lambda m, a: [group.name for group in m.student_group]
     }
 
     # --- Конфигурация страницы деталей ---
@@ -39,9 +37,6 @@ class StudentProfileAdmin(BasicModelViewConfig, model=StudentProfile):
         StudentProfile.grades,
         StudentProfile.student_group,
     ]
-    column_formatters_detail = {
-        StudentProfile.student_group: lambda m, a: [group.name for group in m.student_group]
-    }
 
 
 class TeacherProfileAdmin(BasicModelViewConfig, model=TeacherProfile):
@@ -57,18 +52,12 @@ class TeacherProfileAdmin(BasicModelViewConfig, model=TeacherProfile):
         TeacherProfile.id: "Идентификатор",
         TeacherProfile.courses: "Автор курсов"
     }
-    column_formatters = {
-        TeacherProfile.courses: lambda m, a: [course.id for course in m.courses]
-    }
 
     # --- Конфигурация деталей ---
     column_details_list = [
         TeacherProfile.id,
         TeacherProfile.courses,
     ]
-    column_formatters_detail = {
-        TeacherProfile.courses: lambda m, a: [course.id for course in m.courses]
-    }
 
 
 # --- Конфигурация для групп ---
