@@ -24,3 +24,6 @@ class ModuleSection(Base):
 
     module_id: Mapped[UUID] = mapped_column(ForeignKey('module.id', ondelete="CASCADE"))
     modules: Mapped['Module'] = relationship(back_populates='module_sections')
+
+    def __str__(self):
+        return str(self.id)

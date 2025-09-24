@@ -4,6 +4,7 @@ from src.lms.app.models import StudentProfile, TeacherProfile, StudentGroup
 from src.lms.app.models.academic import student_group
 from src.lms.app.models.courses.course import Course
 from src.lms.app.models.courses.module import Module
+from src.lms.app.models.courses.module_section import ModuleSection
 
 from markupsafe import Markup
 
@@ -66,6 +67,7 @@ class TeacherProfileAdmin(BasicModelViewConfig, model=TeacherProfile):
 class StudentGroupAdmin(BasicModelViewConfig, model=StudentGroup):
     name = "Группа студентов"
     name_plural = "Группы студентов"
+    category = "Пользователи"
 
     column_list = [
         StudentGroup.name,
@@ -105,7 +107,13 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         Course.modules: "Модули курса",
         Course.student_groups: "Группы студентов курса",
         Course.teacher_profile: "Автор курса",
+
+        Course.id: "Идентификатор",
+        Course.description: "Описание",
+        Course.image_path: "Путь к изображению",
+        Course.teacher_profile_id: "Идентификатор автора",
     }
+
 
 class ModulesAdmin(BasicModelViewConfig, model=Module):
     name = "Модуль"
@@ -125,4 +133,25 @@ class ModulesAdmin(BasicModelViewConfig, model=Module):
         Module.tests: "Тесты модуля",
         Module.course_id: "Идентификатор курса",
         Module.course: "Принадлежит курсу",
+
+        Module.id: "Идентификатор",
+    }
+
+class ModuleSectionsAdmin(BasicModelViewConfig, model=ModuleSection):
+    name = "Занятие"
+    name_plural = "Занятия"
+    category = "Курсы"
+
+    column_list = [
+        ModuleSection.title,
+        ModuleSection.type,
+        ModuleSection.modules,
+    ]
+    column_labels = {
+        ModuleSection.title: "Название занятий",
+        ModuleSection.type: "Тип занятий",
+        ModuleSection.modules: "Модуль занятия",
+
+        ModuleSection.id: "Идентификатор",
+        ModuleSection.module_id: "Идентификатор модуля занятия",
     }
