@@ -2,7 +2,7 @@ from typing import Literal, List, Union, Optional
 from uuid import UUID
 from pydantic import BaseModel, Field, ConfigDict
 from src.lms.app.core.enums import QuestionType, QuestionMediaType
-from src.lms.app.schemas.question_options_schema import CreateOptionSchema
+from src.lms.app.schemas.question_options_schema import CreateOptionSchema, OptionsSchema
 
 class QuestionMediaSchema(BaseModel):
     type: Optional[QuestionMediaType] = None
@@ -44,14 +44,14 @@ class CreateQuestionSchema(BaseModel):
     media_url: Optional[str] = None
     formula: Optional[str] = None
     score: int
-    question_options: List[CreateOptionSchema]
-    answer_data: Union [
+    question_options: Optional[List[CreateOptionSchema]] = []
+    answer_data: Optional[Union [
         SingleCorrectAnswer,
         MultipleCorrectAnswer,
         OrderCorrectAnswer,
         MatchingCorrectAnswer,
         OpenCorrectAnswer
-    ]
+    ]] = None
 
     model_config = ConfigDict(from_attributes=True, extra='ignore')
 
@@ -59,19 +59,20 @@ class QuestionSchema(BaseModel):
     id: UUID
     title: str = Field(max_length=255)
     question_type: QuestionType
-    media:  QuestionMediaSchema
+    media:  Optional[QuestionMediaSchema] = {}
     score: int
-    question_options: List[CreateOptionSchema]
+    question_options: Optional[List[OptionsSchema]] = []
+
     # None был поставлен для того, чтобы нормально отрабатывал стерилизатор, при answer_data = None
     # Потому что на момент тестирования в БД присутствовали записи с answer_data = None
-    answer_data: Union [
+    answer_data: Optional[Union [
         SingleCorrectAnswer,
         MultipleCorrectAnswer,
         OrderCorrectAnswer,
         MatchingCorrectAnswer,
         OpenCorrectAnswer,
         None
-    ]
+    ]] = None
 
     model_config = ConfigDict(from_attributes=True, extra='ignore')
 
