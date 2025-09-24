@@ -6,7 +6,7 @@ from sqlalchemy.dialects.postgresql import JSONB, UUID
 
 from src.lms.app.models import Base
 from src.lms.app.core.enums import QuestionType
-
+from src.lms.app.core.enums import QuestionMediaType
 
 class Question(Base):
     __tablename__ = "question"
@@ -22,6 +22,7 @@ class Question(Base):
     media_url: Mapped[str] = mapped_column(nullable=True)
     formula: Mapped[str] = mapped_column(nullable=True)
     answer_data: Mapped[dict] = mapped_column(JSONB, nullable=True)
+    media_type: Mapped[QuestionMediaType] = mapped_column(server_default="PHOTO", nullable=True)
 
     options: Mapped[List["Option"]] = relationship(
         back_populates='question',

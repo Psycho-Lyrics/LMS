@@ -81,8 +81,10 @@ def get_module_service(module_repo: ModuleRepo = Depends(get_module_repo),
     return ModuleService(module_repo, course_repo)
 
 
-def get_test_service(test_repo: TestRepo = Depends(get_test_repo), module_repo: ModuleRepo = Depends(get_module_repo)) -> TestService:
-    return TestService(test_repo, module_repo)
+def get_test_service(test_repo: TestRepo = Depends(get_test_repo),
+                     module_repo: ModuleRepo = Depends(get_module_repo),
+                     question_repo: QuestionRepo = Depends(get_question_repo)) -> TestService:
+    return TestService(test_repo, module_repo, question_repo)
 
 def get_module_section_service(module_section_repo: ModuleSectionRepo = Depends(get_module_section_repo),
                                module_repo: ModuleRepo = Depends(get_module_repo),
