@@ -110,6 +110,8 @@ poetry run app start [OPTION: --migration --reload] - запуск FastApi + Uvi
 ```
 ## db:
 ```poweshell
-poetry run db migrate - Генерация миграции
-poetry run db upgrade - Закрепление миграции
+poetry run alembic migrate [OPTION "revision_message"] - Генерация миграции
+poetry run alembic upgrade - Закрепление миграции
+
+poetry run db init - Пересоздание схемы public, применение актуальной ревизии, наполнение моковыми данными
 ```
