@@ -1,7 +1,9 @@
 from sqladmin import  ModelView
+
 from src.lms.app.models import StudentProfile, TeacherProfile, StudentGroup
 from src.lms.app.models.academic import student_group
 from src.lms.app.models.courses.course import Course
+from src.lms.app.models.courses.module import Module
 
 from markupsafe import Markup
 
@@ -85,6 +87,7 @@ class StudentGroupAdmin(BasicModelViewConfig, model=StudentGroup):
 class CoursesAdmin(BasicModelViewConfig, model=Course):
     name = "Курс"
     name_plural = "Курсы"
+    category = "Курсы"
 
     column_list = [
         Course.name,
@@ -94,3 +97,11 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         Course.student_groups,
         Course.teacher_profile,
     ]
+    column_labels = {
+        Course.name: "Название",
+        Course.status: "Текущий статус",
+        Course.assignments: "Задания курса",
+        Course.modules: "Модули курса",
+        Course.student_groups: "Группы студентов курса",
+        Course.teacher_profile: "Автор курса",
+    }
