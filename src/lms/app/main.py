@@ -4,9 +4,9 @@ from starlette.middleware.cors import CORSMiddleware
 from starlette.requests import Request
 from starlette.responses import JSONResponse
 
-from lms.app.admin.admin_views import StudentGroupAdmin
-from lms.app.admin.auth import AdminAuth
-from lms.app.core.settings import Settings
+from src.lms.app.admin.admin_views import StudentGroupAdmin
+from src.lms.app.admin.auth import AdminAuth
+from src.lms.app.core.settings import Settings
 from src.lms.app.api.student_profile_api import student_profile_router
 from src.lms.app.api.teacher_profile_api import teacher_profile_router
 from src.lms.app.api.course_api import course_router
@@ -68,7 +68,7 @@ fastapi_app.include_router(teacher_profile_router, prefix="/api/v1")
 
 
 # ---- Настройка админ панели ----
-from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin
+from src.lms.app.admin.admin_views import StudentProfileAdmin, TeacherProfileAdmin, CoursesAdmin
 
 # ---- Настройка авторизации для админ панели ----
 authentication_backend = AdminAuth(secret_key=settings.SECRETE_KEY)
@@ -77,4 +77,7 @@ authentication_backend = AdminAuth(secret_key=settings.SECRETE_KEY)
 admin = Admin(app=fastapi_app, engine=async_engine, authentication_backend=authentication_backend)
 admin.add_view(StudentProfileAdmin)
 admin.add_view(TeacherProfileAdmin)
+
 admin.add_view(StudentGroupAdmin)
+
+admin.add_view(CoursesAdmin)
