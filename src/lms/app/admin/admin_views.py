@@ -1,5 +1,9 @@
+from sqlalchemy import select
+
 from sqladmin import ModelView
 from sqladmin.filters import ForeignKeyFilter
+from sqlalchemy import Select
+from starlette.requests import Request
 
 from src.lms.app.models import StudentProfile, TeacherProfile, StudentGroup
 from src.lms.app.models.academic import student_group
@@ -21,6 +25,14 @@ class BasicModelViewConfig(ModelView):
 
 # --- Конфигурации профилей пользователей ---
 class StudentProfileAdmin(BasicModelViewConfig, model=StudentProfile):
+    def list_query(self, request: Request) -> Select:
+        group_id = request.query_params.get("group_id")
+        query = select(StudentProfile)
+
+        if group_id:
+            query = query.join(StudentProfile.student_group).where(StudentGroup.id == group_id)
+        return query
+
     name = "Профиль студента"
     name_plural = "Профиль студентов"
     category = "Пользователи"
