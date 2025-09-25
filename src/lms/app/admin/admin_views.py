@@ -141,15 +141,14 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         Course.name,
         Course.status,
         Course.assignments,
-        Course.modules,
         Course.student_groups,
         Course.teacher_profile,
+        "Модули курса"
     ]
     column_labels = {
         Course.name: "Название",
         Course.status: "Текущий статус",
         Course.assignments: "Задания курса",
-        Course.modules: "Модули курса",
         Course.student_groups: "Группы студентов курса",
         Course.teacher_profile: "Автор курса",
 
@@ -159,27 +158,47 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         Course.teacher_profile_id: "Идентификатор автора",
     }
 
+    column_formatters = {
+        Course.name: lambda m, a: f"{m.name[:20]}.." if len(m.name) > 20 else m.name,
+        "Модули курса": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module/list?course_id={m.id}'> Модули </a>")
+    }
+
 
 class ModulesAdmin(BasicModelViewConfig, model=Module):
+    def list_query(self, request: Request) -> Select:
+        course_id = request.query_params.get("course_id")
+        query = select(Module)
+
+        if course_id:
+            query = query.join(Course).where(Course.id == course_id)
+
+        return query
+
     name = "Модуль"
     name_plural = "Модули"
     category = "Курсы"
 
+    column_filters = [
+        ForeignKeyFilter(Module.course_id, Course.name, title="Курс")
+    ]
     column_list = [
         Module.name,
-        Module.module_sections,
+        "Секции модуля",
         Module.tests,
         Module.course_id,
         Module.course
     ]
     column_labels = {
         Module.name: "Название модуля",
-        Module.module_sections: "Секции модуля",
         Module.tests: "Тесты модуля",
         Module.course_id: "Идентификатор курса",
         Module.course: "Принадлежит курсу",
 
         Module.id: "Идентификатор",
+    }
+    column_formatters = {
+        Module.name: lambda m, a: f"{m.name[:20]}.." if len(m.name) > 20 else m.name,
+        "Секции модуля": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module/list?module_id={m.id}'> Занятия модуля </a>")
     }
 
 class ModuleSectionsAdmin(BasicModelViewConfig, model=ModuleSection):
