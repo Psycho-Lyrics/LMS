@@ -6,3 +6,11 @@ class CreateOptionSchema(BaseModel):
     option_code: str
 
     model_config = ConfigDict(from_attributes=True, extra='ignore')
+
+
+class OptionsSchema(BaseModel):
+    name: str | None
+    option_code: str | None
+    correct: bool | None
+
+    model_config = ConfigDict(from_attributes=True, extra='ignore')
