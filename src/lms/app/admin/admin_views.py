@@ -163,6 +163,19 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         "Модули курса": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module/list?course_id={m.id}'> Модули </a>")
     }
 
+    # --- Конфигурация деталей курса ---
+    column_details_list = [
+        Course.name,
+        Course.status,
+        Course.assignments,
+        Course.student_groups,
+        Course.teacher_profile,
+        "Модули курса"
+    ]
+    column_formatters_detail = {
+        "Модули курса": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module/list?course_id={m.id}'> Модули </a>")
+    }
+
 
 class ModulesAdmin(BasicModelViewConfig, model=Module):
     def list_query(self, request: Request) -> Select:
