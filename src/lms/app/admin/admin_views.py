@@ -1,4 +1,5 @@
-from sqladmin import  ModelView
+from sqladmin import ModelView
+from sqladmin.filters import ForeignKeyFilter
 
 from src.lms.app.models import StudentProfile, TeacherProfile, StudentGroup
 from src.lms.app.models.academic import student_group
@@ -24,14 +25,19 @@ class StudentProfileAdmin(BasicModelViewConfig, model=StudentProfile):
     name_plural = "Профиль студентов"
     category = "Пользователи"
 
+    column_filters = [
+        ForeignKeyFilter(StudentProfile.group_id, StudentGroup.name, title="Группа")
+    ]
     column_list = [
         StudentProfile.id,
-        StudentProfile.student_group
+        StudentProfile.student_group,
+        StudentProfile.group_id
     ]
     column_labels = {
         StudentProfile.id: "Идентификатор",
         StudentProfile.student_group: "Группы",
-        StudentProfile.grades: "Оценки"
+        StudentProfile.grades: "Оценки",
+        StudentProfile.group_id: "Идентификатор группы",
     }
 
     # --- Конфигурация страницы деталей ---
@@ -83,6 +89,9 @@ class StudentGroupAdmin(BasicModelViewConfig, model=StudentGroup):
         StudentGroup.group_assignments: "Заданий группы",
         StudentGroup.courses: "Курсы группы",
         StudentGroup.students: "Студенты группы",
+    }
+    column_formatters = {
+        "Студенты": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/student-profile/list?group_id={m.id}'> Студенты </a>")
     }
 
 
