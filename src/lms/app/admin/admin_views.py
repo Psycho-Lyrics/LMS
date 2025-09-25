@@ -31,6 +31,7 @@ class StudentProfileAdmin(BasicModelViewConfig, model=StudentProfile):
 
         if group_id:
             query = query.join(StudentProfile.student_group).where(StudentGroup.id == group_id)
+
         return query
 
     name = "Профиль студента"
@@ -99,7 +100,6 @@ class StudentGroupAdmin(BasicModelViewConfig, model=StudentGroup):
         StudentGroup.educational_level: "Программа",
 
         StudentGroup.group_assignments: "Задания группы",
-        StudentGroup.courses: "Курсы группы",
 
         StudentGroup.students: "Студенты группы"
     }
@@ -112,17 +112,27 @@ class StudentGroupAdmin(BasicModelViewConfig, model=StudentGroup):
         StudentGroup.name,
         StudentGroup.educational_level,
         StudentGroup.group_assignments,
-        StudentGroup.courses,
-        "Студенты группы"
+        "Студенты группы",
+        "Курсы группы"
     ]
 
     column_formatters_detail = {
-        "Студенты группы": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/student-profile/list?group_id={m.id}'> Студенты </a>")
+        "Студенты группы": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/student-profile/list?group_id={m.id}'> Студенты </a>"),
+        "Курсы группы": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/course/list?group_id={m.id}'> Курсы </a>")
     }
 
 
 # --- Конфигурация для курсов ---
 class CoursesAdmin(BasicModelViewConfig, model=Course):
+    def list_query(self, request: Request) -> Select:
+        group_id = request.query_params.get("group_id")
+        query = select(Course)
+
+        if group_id:
+            query = query.join(Course.student_groups).where(StudentGroup.id == group_id)
+
+        return query
+
     name = "Курс"
     name_plural = "Курсы"
     category = "Курсы"
@@ -148,7 +158,6 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         Course.image_path: "Путь к изображению",
         Course.teacher_profile_id: "Идентификатор автора",
     }
-
 
 
 class ModulesAdmin(BasicModelViewConfig, model=Module):
