@@ -11,9 +11,8 @@ import typer
 from alembic import command
 from alembic.config import Config
 
-from sqlalchemy import select, text
+from sqlalchemy import text
 
-from src.lms.app.api.student_group_api import create_student_group
 from src.lms.app.db.settings import async_engine, AsyncSessionLocal
 
 from src.lms.app.core.utils import get_root_path
@@ -27,6 +26,11 @@ from src.lms.app.models.users.teacher_profile import TeacherProfile
 from src.lms.app.models.users.student_profile import StudentProfile
 
 from src.lms.app.models.academic.student_group import StudentGroup
+
+from src.lms.app.models.assesments.test import Test
+from src.lms.app.models.assesments.question import Question
+from src.lms.app.models.assesments.option import Option
+
 
 
 logger = logging.getLogger("lms")
@@ -45,7 +49,18 @@ def init():
 def db_migrate():
     command.upgrade(config=alembic_config, revision="head")
 
-# --- Функции для генерации контента занятий ---
+
+# --- Комплекс функций для генерации контента лекций и практик к модулям ---
+def get_fake_section_block():
+    """Генерирует полноценный блок контента с валидными моковыми данными"""
+    result = list()
+    for _ in range(5):
+        content_type_choice = random.choice(list(BlockType))
+        result.append(get_fake_content_of_type(key=content_type_choice))
+
+    return result
+
+
 def get_fake_content_of_type(key: BlockType):
     """Возвращает валидную пару ключ-значения с моковыми данными"""
     dummy_static_path = get_root_path() / "src" / "lms" / "dummy_static"
@@ -67,16 +82,8 @@ def get_fake_content_of_type(key: BlockType):
     return {key.value: content_of_type[key]()}
 
 
-def get_fake_section_block():
-    """Генерирует полноценный блок контента с валидными моковыми данными"""
-    result = list()
-    for _ in range(5):
-        content_type_choice = random.choice(list(BlockType))
-        result.append(get_fake_content_of_type(key=content_type_choice))
-
-    return result
-
 def get_specific_content_of_type(key: BlockType):
+    # --- Возвращает контент специфического типа ---
     match key:
         case BlockType.CALLOUT:
             callout = {
@@ -125,14 +132,14 @@ async def db_init():
     await create_student_groups(students=profiles["students"], courses=courses)
 
 
-# --- Скрипты для генерации данных БД ---
+# --- Генерация профилей студентов и преподавателей ---
 async def create_all_profiles():
 
     async with AsyncSessionLocal() as session:
         teacher_profiles = []
         student_profiles = []
 
-        for _ in range(20):
+        for _ in range(30):
             teacher_profile = TeacherProfile()
             student_profile = StudentProfile()
 
@@ -145,6 +152,7 @@ async def create_all_profiles():
     return {"teachers": teacher_profiles, "students": student_profiles}
 
 
+# --- Генерация курсов к преподавателю---
 async def create_courses(teacher_profiles: List[TeacherProfile]):
     async with AsyncSessionLocal() as session:
         status_list = list(CourseStatus)
@@ -169,6 +177,7 @@ async def create_courses(teacher_profiles: List[TeacherProfile]):
         return courses
 
 
+# --- Генерация модулей к курсам ---
 async def create_modules(courses: List[Course]):
     async with AsyncSessionLocal() as session:
         modules = list()
@@ -187,23 +196,36 @@ async def create_modules(courses: List[Course]):
         return modules
 
 
+# --- Генерация секций к занятиям ---
 async def create_module_sections(modules: List[Module]):
     async with AsyncSessionLocal() as session:
-        for i in range(len(modules) * 2):
-            module_choice = random.choice(modules)
-            type_choice = random.choice(list(ModuleSectionType))
-
-            module_section = ModuleSection(
+        def get_another_section(section_type: ModuleSectionType) -> ModuleSection:
+            res = ModuleSection(
                 title = faker.text(),
-                type = type_choice,
+                type = section_type,
                 content = get_fake_section_block(),
                 module_id = module_choice.id,
                 modules = module_choice,
             )
+            return res
+
+        section = {
+            ModuleSectionType.TEST: lambda: get_another_section(ModuleSectionType.TEST),
+            ModuleSectionType.LECTURE: lambda: get_another_section(ModuleSectionType.LECTURE),
+            ModuleSectionType.PRACTICE: lambda: get_another_section(ModuleSectionType.PRACTICE)
+        }
+
+        for i in range(len(modules) * 2):
+            module_choice: Module = random.choice(modules)
+            type_choice: ModuleSectionType = random.choice(list(ModuleSectionType))
+
+            module_section = section[type_choice]()
             session.add(module_section)
+
         await session.commit()
 
 
+# --- Создание групп студентов ---
 async def create_student_groups(students: list[StudentProfile], courses: list[Course]):
     async with AsyncSessionLocal() as session:
 
@@ -214,7 +236,7 @@ async def create_student_groups(students: list[StudentProfile], courses: list[Co
 
         # --- Генерация групп студентов. Могут быть студенты без группы ---
         groups = []
-        for i in range(3):
+        for i in range(5):
             random_num_student_group = f"{faker.random_int(min=2000, max=2025)}-0{faker.random_int(min=1, max=3)}0{faker.random_int(min=1, max=3)}.{faker.random_int(min=1, max=2)}"
             education_choice = random.choice(list(EducationalLevel))
 
@@ -232,6 +254,7 @@ async def create_student_groups(students: list[StudentProfile], courses: list[Co
 
         await session.flush()
 
+        # TODO: Костыль! Каждая новая группа перезаписывает StudentProfile.group_id. Нужно для колонок фильтрации в Admin. Стоит пересмотреть реализацию в будущем.
         # --- Присваивание студентам айди их группы ---
         for group in groups:
             update_group_ids(group)
