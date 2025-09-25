@@ -52,6 +52,14 @@ class BaseRepo:
         records = result.scalars().unique().all()
         return records
 
+    # Метод для образования запроса на отображения списка объектов, без результата
+    # Только сам запрос. Сделанно для пагинации
+    def get_all_query(self, relationships: List[str] = None):
+        query = select(self.model)
+        if relationships:
+            for rel in relationships:
+                query = query.options(selectinload(getattr(self.model, rel)))
+        return query
     async def get_by_id(self, uuid, relationships: List[str] = None):
         query = select(self.model).filter_by(id=uuid)
 

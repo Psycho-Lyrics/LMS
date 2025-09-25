@@ -34,6 +34,8 @@ python-multipart = "^0.0.20"
 alembic-postgresql-enum = "^1.8.0"
 sqladmin = {extras = ["full"], version = "^0.21.0"}
 faker = "^37.8.0"
+fastapi-pagination = "^0.14.1"
+sqlakeyset = "^2.0.1746777265"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
