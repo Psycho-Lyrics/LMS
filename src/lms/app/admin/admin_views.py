@@ -98,12 +98,26 @@ class StudentGroupAdmin(BasicModelViewConfig, model=StudentGroup):
         StudentGroup.name: "Номер группы",
         StudentGroup.educational_level: "Программа",
 
-        StudentGroup.group_assignments: "Заданий группы",
+        StudentGroup.group_assignments: "Задания группы",
         StudentGroup.courses: "Курсы группы",
-        StudentGroup.students: "Студенты группы",
+
+        StudentGroup.students: "Студенты группы"
     }
     column_formatters = {
         "Студенты": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/student-profile/list?group_id={m.id}'> Студенты </a>")
+    }
+
+    # --- Конфигурация деталей группы ---
+    column_details_list = [
+        StudentGroup.name,
+        StudentGroup.educational_level,
+        StudentGroup.group_assignments,
+        StudentGroup.courses,
+        "Студенты группы"
+    ]
+
+    column_formatters_detail = {
+        "Студенты группы": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/student-profile/list?group_id={m.id}'> Студенты </a>")
     }
 
 
@@ -134,6 +148,7 @@ class CoursesAdmin(BasicModelViewConfig, model=Course):
         Course.image_path: "Путь к изображению",
         Course.teacher_profile_id: "Идентификатор автора",
     }
+
 
 
 class ModulesAdmin(BasicModelViewConfig, model=Module):
