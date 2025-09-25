@@ -196,7 +196,7 @@ class ModulesAdmin(BasicModelViewConfig, model=Module):
     ]
     column_list = [
         Module.name,
-        "Секции модуля",
+        "Занятия модуля",
         Module.tests,
         Module.course_id,
         Module.course
@@ -211,8 +211,21 @@ class ModulesAdmin(BasicModelViewConfig, model=Module):
     }
     column_formatters = {
         Module.name: lambda m, a: f"{m.name[:20]}.." if len(m.name) > 20 else m.name,
-        "Секции модуля": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module-section/list?module_id={m.id}'> Занятия модуля </a>")
+        "Занятия модуля": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module-section/list?module_id={m.id}'> Занятия модуля </a>")
     }
+
+    # --- Конфигурация деталей модуля ---
+    column_details_list = [
+        Module.name,
+        "Занятия модуля",
+        Module.tests,
+        Module.course_id,
+        Module.course
+    ]
+    column_formatters_detail = {
+        "Занятия модуля": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module-section/list?module_id={m.id}'> Занятия модуля </a>")
+    }
+
 
 class ModuleSectionsAdmin(BasicModelViewConfig, model=ModuleSection):
     def list_query(self, request: Request) -> Select:
