@@ -198,10 +198,18 @@ class ModulesAdmin(BasicModelViewConfig, model=Module):
     }
     column_formatters = {
         Module.name: lambda m, a: f"{m.name[:20]}.." if len(m.name) > 20 else m.name,
-        "Секции модуля": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module/list?module_id={m.id}'> Занятия модуля </a>")
+        "Секции модуля": lambda m, a: Markup(f"<a href='http://localhost:5000/admin/module-section/list?module_id={m.id}'> Занятия модуля </a>")
     }
 
 class ModuleSectionsAdmin(BasicModelViewConfig, model=ModuleSection):
+    def list_query(self, request: Request) -> Select:
+        module_id = request.query_params.get("module_id")
+        query = select(ModuleSection)
+        if module_id:
+            query = query.join(ModuleSection.modules).where(Module.id == module_id)
+
+        return query
+
     name = "Занятие"
     name_plural = "Занятия"
     category = "Курсы"
@@ -211,6 +219,9 @@ class ModuleSectionsAdmin(BasicModelViewConfig, model=ModuleSection):
         ModuleSection.type,
         ModuleSection.modules,
     ]
+    column_filters = [
+        ForeignKeyFilter(ModuleSection.module_id, Module.id, title="Модуль")
+    ]
     column_labels = {
         ModuleSection.title: "Название занятий",
         ModuleSection.type: "Тип занятий",
@@ -218,4 +229,7 @@ class ModuleSectionsAdmin(BasicModelViewConfig, model=ModuleSection):
 
         ModuleSection.id: "Идентификатор",
         ModuleSection.module_id: "Идентификатор модуля занятия",
+    }
+    column_formatters = {
+        ModuleSection.title: lambda m, a: f"{m.title[:20]}.." if len(m.title) > 20 else m.title,
     }
