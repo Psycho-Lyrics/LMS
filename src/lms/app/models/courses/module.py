@@ -21,3 +21,6 @@ class Module(Base):
     tests: Mapped[List["Test"]] = relationship(back_populates='modules', cascade="all, delete-orphan")
     course_id: Mapped[UUID] = mapped_column(ForeignKey('course.id', ondelete="CASCADE"))
     course: Mapped["Course"] = relationship(back_populates="modules")
+
+    def __str__(self):
+        return str(self.id)

@@ -206,6 +206,14 @@ async def create_module_sections(modules: List[Module]):
 
 async def create_student_groups(students: list[StudentProfile], courses: list[Course]):
     async with AsyncSessionLocal() as session:
+
+        def update_group_ids(group: StudentGroup):
+            """Присваивает группе студентов айди самой группы"""
+            for student in group.students:
+                student.group_id = group.id
+
+        # --- Генерация групп студентов. Могут быть студенты без группы ---
+        groups = []
         for i in range(3):
             random_num_student_group = f"{faker.random_int(min=2000, max=2025)}-0{faker.random_int(min=1, max=3)}0{faker.random_int(min=1, max=3)}.{faker.random_int(min=1, max=2)}"
             education_choice = random.choice(list(EducationalLevel))
@@ -220,4 +228,17 @@ async def create_student_groups(students: list[StudentProfile], courses: list[Co
                 students = multiply_student_choice,
             )
             session.add(group)
+            groups.append(group)
+
+        await session.flush()
+
+        # --- Присваивание студентам айди их группы ---
+        for group in groups:
+            update_group_ids(group)
+            session.add(group)
+
         await session.commit()
+
+
+if __name__ == "__main__":
+    init()

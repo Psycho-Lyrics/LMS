@@ -15,7 +15,7 @@ include = [
 [tool.poetry.scripts]
 app = "src.lms.app.poetry_cli.main.app:app"
 db = "src.lms.app.poetry_cli.main.db:db"
-alembic = "src.lms.app.poetry_cli.main.alembic:alembic"
+alemb = "src.lms.app.poetry_cli.main.alembic:alembic"
 
 [tool.poetry.dependencies]
 python=">=3.12.0,<4.0"

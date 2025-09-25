@@ -29,3 +29,6 @@ class StudentGroup(Base):
     students: Mapped[List["StudentProfile"]] = relationship(
         secondary=student_group_association, back_populates="student_group"
     )
+
+    def __str__(self):
+        return str(self.name)
